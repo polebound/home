@@ -94,12 +94,12 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 <div id="shopGrid" class="cards"></div><div style="display:flex;justify-content:center;margin:18px 0"><button id="shopMore" class="secondary hidden" type="button">SHOW MORE ITEMS</button></div>
 <p class="note">Market prices are fixed before purchase and paid with in-game credits. Every purchase adds the exact displayed item to your collection. Historical photos are loaded from Wikimedia Commons where available; each image links to its source and licence details.</p>
 <div class="shop-archive">
- <div class="section-head"><div><h2>F1 season car catalogue</h2><p>Browse the full historical grid by season. This reference catalogue is separate from the card market.</p></div><b>1950–PRESENT</b></div>
- <div class="shelf-tools"><label for="shopArchiveYear" style="font-size:11px;font-weight:900;letter-spacing:1px;color:var(--muted)">SELECT SEASON</label><select id="shopArchiveYear" class="secondary" style="padding:10px"><option value="">Loading seasons…</option></select><span id="shopArchiveStatus" class="muted" style="font-size:12px">Loading F1DB historical car records…</span></div>
- <div class="archive-stats"><div><small>SEASON</small><b id="shopArchiveSeason">—</b></div><div><small>CONSTRUCTORS</small><b id="shopArchiveTeams">—</b></div><div><small>CHASSIS ENTRIES</small><b id="shopArchiveCars">—</b></div><div><small>DRIVERS</small><b id="shopArchiveDrivers">—</b></div></div>
- <h3 class="archive-subhead">Cars and constructors</h3><div id="shopArchiveCarGrid" class="archive-car-grid"><div class="empty">Preparing the season catalogue…</div></div>
- <h3 class="archive-subhead">Drivers on the grid</h3><div id="shopArchiveDriverGrid" class="archive-driver-grid"><div class="empty">Waiting for season data…</div></div>
- <p class="note">Historical chassis and season records: <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB</a>. Driver and constructor season records: <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener">Jolpica-F1</a>. Catalogue entries are informational and do not add items to the market, card packs, or collection.</p>
+ <div class="section-head"><div><h2>Complete F1 car database</h2><p>Browse the historical chassis register from 1950 onward. Every entry here is informational and separate from the card market.</p></div><b>ALL CHASSIS</b></div>
+ <div class="shelf-tools"><input id="shopArchiveSearch" type="search" placeholder="Search every car or constructor…" aria-label="Search the full F1 chassis database"><label for="shopArchiveYear" style="font-size:11px;font-weight:900;letter-spacing:1px;color:var(--muted)">SEASON DRIVERS</label><select id="shopArchiveYear" class="secondary" style="padding:10px"><option value="">Loading seasons…</option></select><span id="shopArchiveStatus" class="muted" style="font-size:12px">Loading complete F1DB chassis register…</span></div>
+ <div class="archive-stats"><div><small>DATABASE</small><b id="shopArchiveSeason">ALL YEARS</b></div><div><small>CONSTRUCTORS</small><b id="shopArchiveTeams">—</b></div><div><small>CHASSIS ENTRIES</small><b id="shopArchiveCars">—</b></div><div><small>SEASON DRIVERS</small><b id="shopArchiveDrivers">—</b></div></div>
+ <h3 class="archive-subhead">All historical F1 cars</h3><div id="shopArchiveCarGrid" class="archive-car-grid"><div class="empty">Preparing the complete chassis register…</div></div>
+ <h3 class="archive-subhead">Drivers on the selected season's grid</h3><div id="shopArchiveDriverGrid" class="archive-driver-grid"><div class="empty">Waiting for season data…</div></div>
+ <p class="note">Chassis, constructor and season data: <a href="https://github.com/f1db/f1db" target="_blank" rel="noopener">F1DB</a>. Season driver records: <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener">Jolpica-F1</a>. The catalogue is read-only and does not add entries to card packs, purchases, or collections.</p>
 </div>
 </section>
 <section id="collection" class="hidden"><div class="section-head"><div><h2>Card shelf</h2><p>Manage your collection. Sell cards for virtual credits.</p></div><b id="collectionCount">0 cards</b></div><div class="shelf-tools"><input id="shelfSearch" type="search" placeholder="Search drivers, cars or teams…" aria-label="Search your card collection"><span class="muted" style="font-size:12px">Find a card in your garage</span></div><div class="tabs" id="filters"><button class="active" data-filter="all">All</button><button data-filter="Driver">Drivers</button><button data-filter="Car">Cars</button><button data-filter="Team">Teams</button></div><div id="shelf" class="cards"><div class="empty">No cards yet. Open a pack to start collecting.</div></div></section>
@@ -647,11 +647,17 @@ const imageObserver=new IntersectionObserver(entries=>{
 },{rootMargin:'1200px'});
 
 
-/* Read-only season catalogue inside Shop; intentionally isolated from DB and card-market logic. */
-const shopArchiveState={seasons:[],constructors:[],chassis:[],driverCache:new Map(),activeYear:null};
+/* Read-only full historical chassis catalogue inside Shop; isolated from DB and card-market logic. */
+const shopArchiveState={seasons:[],constructors:[],chassis:[],allCars:[],driverCache:new Map(),activeYear:null,search:''};
 const archiveEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function archiveJSON(url){const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
 function archiveConstructorName(id){const c=shopArchiveState.constructors.find(x=>x.id===id);return c?.name||c?.fullName||id||'Independent entrant';}
+function renderAllShopArchiveCars(){
+ const q=shopArchiveState.search.trim().toLowerCase();
+ const rows=shopArchiveState.allCars.filter(c=>!q||(c.name+' '+c.teams.join(' ')+' '+c.years.join(' ')).toLowerCase().includes(q));
+ $('shopArchiveCarGrid').innerHTML=rows.length?rows.map(c=>'<article class="archive-car"><div class="archive-info"><h4>'+archiveEsc(c.name)+'</h4><p>'+archiveEsc(c.teams.join(' / ')||'Constructor not listed')+'</p><p>Seasons: '+archiveEsc(c.years.join(', ')||'Not indexed')+'</p></div></article>').join(''):'<div class="empty">No matching chassis were found.</div>';
+ $('shopArchiveStatus').textContent=rows.length.toLocaleString()+' of '+shopArchiveState.allCars.length.toLocaleString()+' chassis shown · source: F1DB';
+}
 async function loadShopArchive(){
  const status=$('shopArchiveStatus');if(!status)return;
  try{
@@ -665,35 +671,40 @@ async function loadShopArchive(){
   for(const file of Object.values(zip.files)){if(file.dir||!file.name.toLowerCase().endsWith('.json'))continue;try{const d=JSON.parse(await file.async('string'));if(Array.isArray(d.seasons)&&Array.isArray(d.chassis)){data=d;break;}}catch(e){}}
   if(!data)throw new Error('F1DB archive format was not recognized');
   shopArchiveState.seasons=data.seasons||[];shopArchiveState.constructors=data.constructors||[];shopArchiveState.chassis=data.chassis||[];
+  const carMap=new Map(shopArchiveState.chassis.map(c=>[c.id,{id:c.id,name:c.fullName||c.name||c.id,teams:new Set(),years:new Set()}]));
+  for(const season of shopArchiveState.seasons){
+   const year=Number(season.year);if(!year)continue;
+   for(const entrant of season.entrants||[])for(const entry of entrant.constructors||[])for(const item of entry.chassis||[]){
+    const id=item.chassisId||item.id;if(!id)continue;
+    if(!carMap.has(id))carMap.set(id,{id,name:id,teams:new Set(),years:new Set()});
+    const car=carMap.get(id);car.years.add(year);car.teams.add(archiveConstructorName(entry.constructorId));
+   }
+  }
+  shopArchiveState.allCars=[...carMap.values()].map(c=>({id:c.id,name:c.name,teams:[...c.teams].sort(),years:[...c.years].sort((a,b)=>a-b)})).sort((a,b)=>a.name.localeCompare(b.name));
   const years=shopArchiveState.seasons.map(x=>Number(x.year)).filter(Boolean).sort((a,b)=>b-a);
   const select=$('shopArchiveYear');select.innerHTML=years.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
-  status.textContent=shopArchiveState.chassis.length.toLocaleString()+' chassis records · '+years.length+' seasons indexed';
+  $('shopArchiveTeams').textContent=new Set(shopArchiveState.allCars.flatMap(c=>c.teams)).size.toLocaleString();
+  $('shopArchiveCars').textContent=shopArchiveState.allCars.length.toLocaleString();
+  status.textContent=shopArchiveState.allCars.length.toLocaleString()+' chassis records loaded · '+years.length+' seasons indexed';
+  renderAllShopArchiveCars();
   if(years.length)await renderShopArchiveYear(years[0]);
- }catch(error){status.textContent='Historical catalogue unavailable: '+error.message;$('shopArchiveCarGrid').innerHTML='<div class="empty">Could not load the season archive. Refresh to retry, or open the F1DB source repository below.</div>';}
+ }catch(error){status.textContent='Historical catalogue unavailable: '+error.message;$('shopArchiveCarGrid').innerHTML='<div class="empty">Could not load the complete chassis register. Refresh to retry, or open the F1DB source repository below.</div>';}
 }
 async function renderShopArchiveYear(year){
  const state=shopArchiveState;state.activeYear=Number(year);
- $('shopArchiveSeason').textContent=year;$('shopArchiveTeams').textContent='…';$('shopArchiveCars').textContent='…';$('shopArchiveDrivers').textContent='…';
- $('shopArchiveCarGrid').innerHTML='<div class="empty">Loading chassis records…</div>';$('shopArchiveDriverGrid').innerHTML='<div class="empty">Loading season drivers…</div>';
- const season=state.seasons.find(x=>Number(x.year)===Number(year));const entries=[];
- for(const entrant of season?.entrants||[])for(const entry of entrant.constructors||[])for(const item of entry.chassis||[]){
-  const id=item.chassisId||item.id;const record=state.chassis.find(x=>x.id===id);
-  entries.push({name:record?.fullName||record?.name||id||'Chassis not listed',team:archiveConstructorName(entry.constructorId),engine:record?.engine?.engineManufacturerId||record?.engineManufacturerId||''});
- }
- const unique=[...new Map(entries.map(x=>[x.team+'|'+x.name,x])).values()].sort((a,b)=>a.team.localeCompare(b.team)||a.name.localeCompare(b.name));
- $('shopArchiveTeams').textContent=new Set(unique.map(x=>x.team)).size;$('shopArchiveCars').textContent=unique.length;
- $('shopArchiveCarGrid').innerHTML=unique.length?unique.map(c=>'<article class="archive-car"><div class="archive-photo"><span data-commons-search="'+archiveEsc(c.name+' '+c.team+' Formula One racing car '+year)+'">'+archiveEsc(year)+'</span></div><div class="archive-info"><h4>'+archiveEsc(c.name)+'</h4><p>'+archiveEsc(c.team)+'</p>'+(c.engine?'<p>Engine: '+archiveEsc(c.engine)+'</p>':'')+'</div></article>').join(''):'<div class="empty">No chassis entries are listed for this season in the source dataset.</div>';
+ $('shopArchiveDrivers').textContent='…';
+ $('shopArchiveDriverGrid').innerHTML='<div class="empty">Loading season drivers…</div>';
  try{
   let data=state.driverCache.get(Number(year));
-  if(!data){const [dr,co]=await Promise.all([archiveJSON('https://api.jolpi.ca/ergast/f1/'+year+'/drivers/?limit=100&format=json'),archiveJSON('https://api.jolpi.ca/ergast/f1/'+year+'/constructors/?limit=100&format=json')]);data={drivers:dr.MRData.DriverTable.Drivers||[],teams:co.MRData.ConstructorTable.Constructors||[]};state.driverCache.set(Number(year),data);}
+  if(!data){const dr=await archiveJSON('https://api.jolpi.ca/ergast/f1/'+year+'/drivers/?limit=100&format=json');data={drivers:dr.MRData.DriverTable.Drivers||[]};state.driverCache.set(Number(year),data);}
   const results=await Promise.all(data.drivers.map(async d=>{try{const r=await archiveJSON('https://api.jolpi.ca/ergast/f1/'+year+'/drivers/'+d.driverId+'/constructors/?limit=100&format=json');return {driver:d,teams:r.MRData.ConstructorTable.Constructors||[]};}catch(e){return {driver:d,teams:[]};}}));
   if(state.activeYear!==Number(year))return;
-  $('shopArchiveDrivers').textContent=results.length;
+  $('shopArchiveDrivers').textContent=results.length.toLocaleString();
   $('shopArchiveDriverGrid').innerHTML=results.length?results.map(x=>'<article class="archive-driver"><h4>'+archiveEsc(x.driver.givenName+' '+x.driver.familyName)+'</h4><p>'+archiveEsc(x.driver.nationality||'')+(x.driver.permanentNumber?' · #'+archiveEsc(x.driver.permanentNumber):'')+'</p><p>Constructor: <b>'+archiveEsc(x.teams.map(t=>t.name).join(', ')||'Season entrant')+'</b></p></article>').join(''):'<div class="empty">No driver entries found for this season.</div>';
  }catch(error){if(state.activeYear!==Number(year))return;$('shopArchiveDrivers').textContent='—';$('shopArchiveDriverGrid').innerHTML='<div class="empty">Driver data unavailable for this season.</div>';}
- hydrateCommonsImages();
 }
 $('shopArchiveYear')?.addEventListener('change',e=>renderShopArchiveYear(e.target.value));
+$('shopArchiveSearch')?.addEventListener('input',e=>{shopArchiveState.search=e.target.value;renderAllShopArchiveCars();});
 
 const baseRender=render;
 render=function(){try{baseRender();hydrateCommonsImages();}catch(error){console.error('Grid Gacha render error:',error);toast('A display error occurred. Refresh the page.');}};
