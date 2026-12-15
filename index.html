@@ -121,19 +121,36 @@ const DB=[
 ];
 
 let databaseFilter='all',databaseQuery='',databaseLimit=60;
+async function fetchAllHistoricalRows(type,url){
+  const cached=localStorage.getItem('gridGachaHistorical_'+type);
+  if(cached){try{const parsed=JSON.parse(cached);if(Date.now()-parsed.savedAt<86400000)return parsed.rows;}catch(e){}}
+  const rows=[];let offset=0,total=Infinity;
+  while(offset<total){
+    const endpoint=url+'?limit=100&offset='+offset+'&format=json';
+    const response=await fetch(endpoint);
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const payload=await response.json(),table=payload.MRData;
+    total=Number(table.total||0);
+    const key=type==='Driver'?'DriverTable':type==='Team'?'ConstructorTable':'CircuitTable';
+    const list=table?.[key]?.[type==='Driver'?'Drivers':type==='Team'?'Constructors':'Circuits']||[];
+    rows.push(...list);
+    const pageSize=Number(table.limit||100);
+    if(!list.length||pageSize<=0)break;
+    offset+=list.length;
+    if(offset<total)await new Promise(resolve=>setTimeout(resolve,260));
+  }
+  try{localStorage.setItem('gridGachaHistorical_'+type,JSON.stringify({savedAt:Date.now(),rows}));}catch(e){}
+  return rows;
+}
 async function loadHistoricalDatabase(){
   const endpoints=[
-    ['Driver','https://api.jolpi.ca/ergast/f1/drivers/?limit=1000&format=json'],
-    ['Team','https://api.jolpi.ca/ergast/f1/constructors/?limit=1000&format=json'],
-    ['Circuit','https://api.jolpi.ca/ergast/f1/circuits/?limit=1000&format=json']
+    ['Driver','https://api.jolpi.ca/ergast/f1/drivers/'],
+    ['Team','https://api.jolpi.ca/ergast/f1/constructors/'],
+    ['Circuit','https://api.jolpi.ca/ergast/f1/circuits/']
   ];
   for(const [type,url] of endpoints){
     try{
-      const response=await fetch(url);
-      if(!response.ok)throw new Error('HTTP '+response.status);
-      const payload=await response.json(),table=payload.MRData;
-      const key=type==='Driver'?'DriverTable':type==='Team'?'ConstructorTable':'CircuitTable';
-      const list=table?.[key]?.[type==='Driver'?'Drivers':type==='Team'?'Constructors':'Circuits']||[];
+      const list=await fetchAllHistoricalRows(type,url);
       for(const item of list){
         const id=type==='Driver'?item.driverId:type==='Team'?item.constructorId:item.circuitId;
         if(DB.some(card=>card.id==='hist-'+type.toLowerCase()+'-'+id))continue;
