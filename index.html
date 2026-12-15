@@ -70,7 +70,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 <section id="database" class="hidden">
 <div class="section-head"><div><h2>F1 Historical Database</h2><p>Explore drivers and constructors from the championship's first season onwards.</p></div><b id="databaseCount">Loading history…</b></div>
 <div class="shelf-tools"><input id="databaseSearch" type="search" placeholder="Search any driver or constructor…" aria-label="Search historical F1 database"><span class="muted" style="font-size:12px">Includes one-season and independent entrants</span></div>
-<div class="tabs" id="databaseFilters"><button class="active" data-dbfilter="all">All</button><button data-dbfilter="Driver">Drivers</button><button data-dbfilter="Team">Constructors</button><button data-dbfilter="Circuit">Circuits</button></div>
+<div class="tabs" id="databaseFilters"><button class="active" data-dbfilter="all">All</button><button data-dbfilter="Driver">Drivers</button><button data-dbfilter="Team">Constructors</button><button data-dbfilter="Circuit">Circuits</button><button data-dbfilter="Season">Seasons</button><button data-dbfilter="Race">Races</button></div>
 <div id="databaseGrid" class="cards"></div>
 <div style="display:flex;justify-content:center;margin:22px"><button id="databaseMore" class="secondary" onclick="showMoreDatabase()">LOAD MORE</button></div>
 <p class="note">Historical records are loaded from the Jolpica-F1 historical data API. Short-lived constructors and independent entrants are included. Photos are searched separately and may not exist for every subject.</p>
@@ -96,7 +96,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
     <p class="note">Google authentication is handled securely by Google and Supabase. Grid Gacha does not see your Google password.</p>
   </div>
 </div>
-<div id="toast" class="toast hidden"></div>
+<div id="historyModal" class="account-modal hidden" role="dialog" aria-modal="true"><div class="account-box" style="width:min(900px,100%);max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><div class="eyebrow">F1 ARCHIVE</div><button class="quiet" onclick="closeHistory()">CLOSE ✕</button></div><h2 id="historyTitle">Historical results</h2><div id="historyBody"></div></div></div><div id="toast" class="toast hidden"></div>
 <script>
 const DB=[
 {id:'d1',name:'Michael Schumacher',type:'Driver',era:'1990s–2000s',team:'Ferrari',rarity:'UR',value:1600,number:'7',img:'https://commons.wikimedia.org/wiki/Special:FilePath/Michael_Schumacher_2005_USGP.jpg'},
@@ -131,8 +131,8 @@ async function fetchAllHistoricalRows(type,url){
     if(!response.ok)throw new Error('HTTP '+response.status);
     const payload=await response.json(),table=payload.MRData;
     total=Number(table.total||0);
-    const key=type==='Driver'?'DriverTable':type==='Team'?'ConstructorTable':'CircuitTable';
-    const list=table?.[key]?.[type==='Driver'?'Drivers':type==='Team'?'Constructors':'Circuits']||[];
+    const key=type==='Driver'?'DriverTable':type==='Team'?'ConstructorTable':type==='Circuit'?'CircuitTable':type==='Season'?'SeasonTable':'RaceTable';
+    const list=table?.[key]?.[type==='Driver'?'Drivers':type==='Team'?'Constructors':type==='Circuit'?'Circuits':type==='Season'?'Seasons':'Races']||[];
     rows.push(...list);
     const pageSize=Number(table.limit||100);
     if(!list.length||pageSize<=0)break;
@@ -146,20 +146,23 @@ async function loadHistoricalDatabase(){
   const endpoints=[
     ['Driver','https://api.jolpi.ca/ergast/f1/drivers/'],
     ['Team','https://api.jolpi.ca/ergast/f1/constructors/'],
-    ['Circuit','https://api.jolpi.ca/ergast/f1/circuits/']
+    ['Circuit','https://api.jolpi.ca/ergast/f1/circuits/'],
+    ['Season','https://api.jolpi.ca/ergast/f1/seasons/'],
+    ['Race','https://api.jolpi.ca/ergast/f1/races/']
   ];
   for(const [type,url] of endpoints){
     try{
       const list=await fetchAllHistoricalRows(type,url);
       for(const item of list){
-        const id=type==='Driver'?item.driverId:type==='Team'?item.constructorId:item.circuitId;
+        const id=type==='Driver'?item.driverId:type==='Team'?item.constructorId:type==='Circuit'?item.circuitId:type==='Season'?item.season:(item.season+'-'+item.round);
         if(DB.some(card=>card.id==='hist-'+type.toLowerCase()+'-'+id))continue;
-        let name=type==='Driver'?[item.givenName,item.familyName].filter(Boolean).join(' '):type==='Team'?item.name:item.circuitName;
+        let name=type==='Driver'?[item.givenName,item.familyName].filter(Boolean).join(' '):type==='Team'?item.name:type==='Circuit'?item.circuitName:type==='Season'?(item.season+' FIA Formula One World Championship'):item.raceName;
         if(type==='Team'&&id==='hrt')name='HRT (Hispania Racing Team)';
         if(!name)continue;
         if(DB.some(card=>card.type===type&&card.name.toLowerCase()===name.toLowerCase()))continue;
-        const location=item.Location?.country||item.nationality||'Formula 1';
-        DB.push({id:'hist-'+type.toLowerCase()+'-'+id,name,type,era:type==='Driver'?(item.dateOfBirth||'F1 historical entrant'):type==='Team'?'F1 constructor':'Grand Prix circuit',team:type==='Driver'?(item.nationality||location):location,rarity:type==='Circuit'?'R':'SR',value:type==='Driver'?420:type==='Team'?500:300,number:type==='Driver'?(item.permanentNumber||'F1'):type==='Team'?'TEAM':'GP',externalUrl:item.url||''});
+        const location=item.Circuit?.circuitName||item.Circuit?.Location?.country||item.Location?.country||item.nationality||'Formula 1';
+        const era=type==='Driver'?(item.dateOfBirth||'F1 historical entrant'):type==='Team'?'F1 constructor':type==='Circuit'?'Grand Prix circuit':type==='Season'?'World Championship season':('Season '+item.season+' · Round '+item.round);
+        DB.push({id:'hist-'+type.toLowerCase()+'-'+id,name,type,era,team:type==='Driver'?(item.nationality||location):type==='Season'?String(item.season):location,rarity:type==='Circuit'||type==='Race'?'R':'SR',value:type==='Driver'?420:type==='Team'?500:type==='Season'?600:300,number:type==='Driver'?(item.permanentNumber||'F1'):type==='Team'?'TEAM':type==='Season'?String(item.season):'GP',season:item.season,round:item.round,externalUrl:item.url||''});
       }
     }catch(error){console.warn('Could not load historical '+type+' data',error);}
   }
@@ -178,6 +181,32 @@ function renderDatabase(){
   hydrateCommonsImages();
 }
 function showMoreDatabase(){databaseLimit+=60;renderDatabase();}
+function closeHistory(){$('historyModal').classList.add('hidden');}
+async function showRaceResults(season,round){
+  $('historyModal').classList.remove('hidden');$('historyTitle').textContent=season+' · Round '+round+' race results';$('historyBody').innerHTML='<p class="muted">Loading official historical classification data…</p>';
+  try{
+    const response=await fetch('https://api.jolpi.ca/ergast/f1/'+season+'/'+round+'/results/?limit=100&format=json');
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const data=await response.json(),races=data.MRData.RaceTable.Races||[],results=races[0]?.Results||[];
+    $('historyBody').innerHTML=results.length?'<div class="rowline"><b>POS · DRIVER</b><b>TEAM · PTS</b></div>'+results.map(r=>'<div class="rowline"><span>'+r.position+'. '+r.Driver.givenName+' '+r.Driver.familyName+'</span><span>'+r.Constructor.name+' · '+r.points+'</span></div>').join(''):'<p class="muted">No classification data found for this race.</p>';
+  }catch(e){$('historyBody').textContent='Could not load results. Please try again later.';}
+}
+async function showSeasonStandings(season){
+  $('historyModal').classList.remove('hidden');$('historyTitle').textContent=season+' championship standings';$('historyBody').innerHTML='<p class="muted">Loading championship standings…</p>';
+  try{
+    const [drivers,teams]=await Promise.all([
+      fetch('https://api.jolpi.ca/ergast/f1/'+season+'/driverStandings/1/?limit=100&format=json'),
+      fetch('https://api.jolpi.ca/ergast/f1/'+season+'/constructorStandings/1/?limit=100&format=json')
+    ]);
+    if(!drivers.ok||!teams.ok)throw new Error('Standings unavailable');
+    const [d,t]=await Promise.all([drivers.json(),teams.json()]);
+    const ds=d.MRData.StandingsTable.StandingsLists[0]?.DriverStandings||[],ts=t.MRData.StandingsTable.StandingsLists[0]?.ConstructorStandings||[];
+    const driverHtml=ds.map(x=>'<div class="rowline"><span>'+x.position+'. '+x.Driver.givenName+' '+x.Driver.familyName+'</span><b>'+x.points+' pts</b></div>').join('');
+    const teamHtml=ts.map(x=>'<div class="rowline"><span>'+x.position+'. '+x.Constructor.name+'</span><b>'+x.points+' pts</b></div>').join('');
+    $('historyBody').innerHTML='<h3>Drivers</h3>'+(driverHtml||'<p>No driver standings published.</p>')+'<h3>Constructors</h3>'+(teamHtml||'<p>No constructor standings published.</p>');
+  }catch(e){$('historyBody').textContent='Standings are not available for this season yet.';}
+}
+
 document.getElementById('databaseSearch').addEventListener('input',e=>{databaseQuery=e.target.value.toLowerCase();databaseLimit=60;renderDatabase();});
 document.querySelectorAll('#databaseFilters button').forEach(b=>b.onclick=()=>{databaseFilter=b.dataset.dbfilter;databaseLimit=60;document.querySelectorAll('#databaseFilters button').forEach(x=>x.classList.toggle('active',x===b));renderDatabase();});
 
@@ -253,6 +282,8 @@ document.addEventListener('click',event=>{
   if(action==='sell-card')sellCard(button.dataset.uid);
   else if(action==='add-team')selectForTeam(button.dataset.uid);
   else if(action==='sell-saved')sellSaved(button.dataset.teamId);
+  else if(action==='race-results')showRaceResults(button.dataset.season,button.dataset.round);
+  else if(action==='season-standings')showSeasonStandings(button.dataset.season);
 });
 function choose(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function openPack(kind){let cost={starter:500,premium:1000,legend:2000}[kind];if(state.credits<cost)return toast('Not enough credits. Sell cards to earn more.');state.credits-=cost;let pulls=[];for(let i=0;i<3;i++){let pool=DB.filter(c=>kind==='legend'?['UR','SSR'].includes(c.rarity):kind==='premium'?c.rarity!=='R':true);let card=choose(pool);let copy={...card,uid:crypto.randomUUID()};state.owned.unshift(copy);pulls.push(copy)}save();$('pullCards').innerHTML=pulls.map(c=>cardHTML(c,'reveal')).join('');$('pullModal').classList.remove('hidden');hydrateCommonsImages();}
@@ -261,6 +292,8 @@ function cardHTML(c,mode='shelf'){
   let action='';
   if(mode==='shelf')action='<button data-action="sell-card" data-uid="'+String(c.uid||'')+'">SELL '+Math.round(c.value*.55)+' CR</button>';
   else if(mode==='team')action='<button data-action="add-team" data-uid="'+String(c.uid||'')+'">ADD TO TEAM</button>';
+  else if(mode==='catalog'&&c.type==='Race')action='<button data-action="race-results" data-season="'+c.season+'" data-round="'+c.round+'">VIEW RESULTS</button>';
+  else if(mode==='catalog'&&c.type==='Season')action='<button data-action="season-standings" data-season="'+c.season+'">VIEW STANDINGS</button>';
   const cardName=String(c.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   return '<article class="card '+c.rarity+(mode==='reveal'?' pull-card':'')+'"><div class="tag">'+c.rarity+' · '+c.type.toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+cardName+' '+c.type+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+cardName+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="image-credit">Photo search: Wikimedia Commons</div><div class="bottom"><span>◈ '+c.value+' CR</span>'+action+'</div></article>';
 }
@@ -327,6 +360,7 @@ const imageObserver=new IntersectionObserver(async entries=>{
 
 const baseRender=render;
 render=function(){baseRender();hydrateCommonsImages();};
+initAccounts();
 render();
 loadHistoricalDatabase();
 </script></body></html>
