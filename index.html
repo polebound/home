@@ -68,7 +68,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 .pack-photo-slot{position:absolute;right:0;top:0;width:48%;height:100%;opacity:.38;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 35%)}.pack-photo-slot img{width:100%;height:100%;object-fit:cover;display:block}.pack-photo-slot>span{height:100%;display:grid;place-items:center;color:#cbd5e1;font-size:9px;text-align:center;background:linear-gradient(120deg,#182332,#0b1018)}
 .shop-archive{margin-top:34px;padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#111b29,#0b111b)}.shop-archive .section-head{margin-top:0}.archive-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 24px}.archive-stats>div{padding:13px;background:#0a111b;border:1px solid #29394d;border-radius:10px}.archive-stats small{display:block;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:1px}.archive-stats b{display:block;font-size:23px;margin-top:4px}.archive-subhead{font-size:16px;margin:24px 0 12px}.archive-car-grid,.archive-driver-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}.archive-car{overflow:hidden;border:1px solid #304158;border-radius:12px;background:#111b29}.archive-car .archive-photo{height:125px;background:linear-gradient(120deg,#1c2a3b,#0b111b);overflow:hidden}.archive-car .archive-photo img{width:100%;height:100%;object-fit:cover}.archive-car .archive-info{padding:12px}.archive-car h4{margin:0 0 4px;font-size:15px}.archive-car p,.archive-driver p{margin:3px 0;color:var(--muted);font-size:12px}.archive-driver{padding:13px;border:1px solid #304158;border-radius:11px;background:#111b29}.archive-driver h4{margin:0 0 4px;font-size:14px}@media(max-width:650px){.archive-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-archive{padding:14px}}
 .driver-market-ticker{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-4px 0 18px;padding:14px 17px;background:linear-gradient(110deg,#152638,#111a27);border:1px solid #38516b;border-radius:12px}.driver-market-ticker div{display:flex;flex-direction:column}.driver-market-ticker b{font-size:12px;letter-spacing:1.2px;color:#9ed8ff}.driver-market-ticker span,.driver-market-ticker small{font-size:11px;color:var(--muted)}.driver-market-ticker strong{font-size:11px;color:var(--mint);letter-spacing:.5px}.market-change{display:block;font-size:10px;margin-top:3px}.market-up{color:#8de0c1}.market-down{color:#ff8795}.market-flat{color:#a6b2c2}
-</style></head>
+.scout-panel{margin:14px 0 22px}.scout-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.scout-controls label{display:grid;gap:6px;color:#cbd5e1;font-size:12px;font-weight:800;min-width:155px}.scout-controls select{background:#0b111a;color:#f4f6f8;border:1px solid #354255;border-radius:9px;padding:11px}.scout-help{font-size:12px;margin:14px 0}.scout-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-top:16px}.scout-card{background:#0b111a;border:1px solid #354255;border-radius:12px;padding:14px;text-align:left;min-height:220px;display:flex;flex-direction:column;gap:8px}.scout-card.selected{border-color:#ed1834;box-shadow:0 0 0 1px #ed1834}.scout-card .mystery{font-size:24px;font-weight:1000;letter-spacing:2px;color:#8291a5}.scout-clues{font-size:12px;color:#c3cfdd;min-height:42px}.scout-card button{font-size:11px;padding:8px 10px}.scout-card .scout-price{color:var(--gold);font-weight:900}.scout-card .scout-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto}.scout-buybar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}@media(max-width:600px){.scout-controls>*{width:100%}.scout-controls label{width:100%}}</style></head>
 <body>
 <header><div class="brand">POLE<span>BOUND</span></div><nav><button class="active" data-view="home">Home</button><button data-view="shop">Shop</button><button data-view="collection">Collection</button><button data-view="team">My Team</button><button data-view="upgrades">Upgrades</button><button data-view="database">Database</button></nav><div style="display:flex;align-items:center;gap:10px"><span class="secondary" id="accountButton" style="padding:10px 13px;border-radius:8px;font-size:11px;letter-spacing:1px">LOCAL SAVE</span><button class="secondary" id="resetSaveButton" style="padding:9px 11px;font-size:10px;letter-spacing:.7px;border-color:#8a3b4a;color:#ff9aaa">RESET SAVE</button><div class="credits">◈ <b id="credits">2,500</b></div></div></header>
 <main>
@@ -88,6 +88,9 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 <div class="pack"><div><div class="eyebrow">OVERALL BOX<span class="pack-photo-slot"><span data-commons-search="Formula One Grand Prix racing action">LOADING RACE IMAGE</span></span></div><h3>Rating Pick</h3><p class="muted">One random overall card from the full Shop list.</p></div><div><div class="price">$10M</div><button class="primary" data-box-type="Overall">OPEN OVERALL</button></div></div>
 </div>
 <div class="note">All boxes use in-game USD only. Odds are shown before opening. Category picks choose equally from every available Shop card in that category. Card rarity is shown but does not restrict the selection.</div>
+<div class="section-head"><div><h2>Scout market</h2><p>Ten hidden cards enter the market. Choose 1, 3 or 5 to buy, and pay to uncover clues before deciding.</p></div><span class="muted">INSPECT · SELECT · BUY</span></div>
+<div class="panel scout-panel"><div class="scout-controls"><label>Card category<select id="scoutType"><option value="Driver">Drivers</option><option value="Car">Cars</option><option value="Team">Constructors</option><option value="Principal">Team principals</option><option value="Overall">Overall cards</option></select></label><label>Cards to buy<select id="scoutQuantity"><option value="1">1 card</option><option value="3">3 cards</option><option value="5">5 cards</option></select></label><button class="primary" id="scoutStart">GENERATE 10 OPTIONS</button></div><p class="muted scout-help">Each offer contains 10 different random cards from the selected category. Peek fees reveal one clue per card; you can keep peeking, but the same clue will never repeat for that card. Buying costs each card's displayed market value.</p><div id="scoutMarket"><div class="empty">Choose a category and generate your first shortlist.</div></div></div>
+
 <div class="section-head"><div><h2>Recently collected</h2><p>Your latest pulls.</p></div><button class="quiet" onclick="showView('collection')">VIEW ALL →</button></div><div id="recentCards" class="cards"><div class="empty">Your next legend is waiting.</div></div>
 </section>
 <section id="shop" class="hidden">
@@ -471,6 +474,12 @@ document.addEventListener('click',event=>{
   if(navButton){event.preventDefault();showView(navButton.dataset.view);return;}
   const packButton=event.target.closest('[data-pack]');
   if(packButton){event.preventDefault();openPack(packButton.dataset.pack);return;}
+  if(event.target.closest('#scoutStart')){event.preventDefault();startScoutMarket();return;}
+  const peekButton=event.target.closest('[data-scout-peek]');
+  if(peekButton){event.preventDefault();scoutPeek(Number(peekButton.dataset.scoutPeek));return;}
+  const selectScout=event.target.closest('[data-scout-select]');
+  if(selectScout){event.preventDefault();toggleScoutCard(Number(selectScout.dataset.scoutSelect));return;}
+  if(event.target.closest('#scoutBuy')){event.preventDefault();buyScoutCards();return;}
   const boxButton=event.target.closest('[data-box-type]');
   if(boxButton){event.preventDefault();openSelectionBox(boxButton.dataset.boxType);return;}
   const button=event.target.closest('[data-action]');
@@ -517,6 +526,63 @@ function getTier(card){
  return ({R:'Common',U:'Uncommon',SR:'Rare',SSR:'Epic',UR:'Legendary',MR:'Mythic',Common:'Common',Uncommon:'Uncommon',Rare:'Rare',Epic:'Epic',Legendary:'Legendary',Mythic:'Mythic'})[r]||'Common';
 }
 function rollTier(rates){let roll=Math.random()*100,total=0;for(const tier of TIER_ORDER){total+=rates[tier]||0;if(roll<total)return tier;}return 'Common';}
+let scoutOffer=null;
+const SCOUT_BASE_FEES={Driver:250000,Car:100000,Team:1000000,Principal:150000,Overall:250000};
+function scoutClueOptions(card){
+ const options=[];
+ const add=(label,value)=>{if(value!==undefined&&value!==null&&String(value).trim()!==''&&String(value)!=='0')options.push({label,value:String(Array.isArray(value)?value.join(', '):value)});};
+ if(card.type==='Driver'){add('Nationality',card.nationality||card.country);add('Racing number',card.number);add('Team',card.team||card.constructor);add('Career era',card.era);add('Debut / season',card.year||card.season);add('Championships',card.championships||card.titles);add('Wins',card.wins);}
+ else if(card.type==='Car'){add('Year(s)',card.years||card.year||card.season);add('Constructor',card.team||card.constructor);add('Drivers',card.drivers||card.driver);add('Engine',card.engine);add('Era',card.era);add('Chassis',card.chassis);}
+ else if(card.type==='Team'){add('Country',card.nationality||card.country);add('First season',card.year||card.firstYear||card.season);add('Team era',card.era);add('Base',card.base);}
+ else if(card.type==='Principal'){add('Nationality',card.nationality||card.country);add('Team',card.team||card.constructor);add('Active era',card.era);add('Role',card.role);}
+ else {add('Category',card.category||card.subtype);add('Rating',card.rating||card.overall);add('Year',card.year||card.season);add('Team',card.team||card.constructor);add('Era',card.era);}
+ if(!options.length){add('Card type',card.type);add('Catalogue source',card.source||'POLEBOUND database');add('Era',card.era);}
+ return options;
+}
+function startScoutMarket(){
+ const type=$('scoutType').value,quantity=Number($('scoutQuantity').value),pool=DB.filter(c=>c.type===type&&!c.directOnly);
+ if(pool.length<10)return toast('This category needs at least 10 available cards.');
+ const shuffled=pool.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+ scoutOffer={type,quantity,items:shuffled.slice(0,10).map((card,index)=>({card,clues:scoutClueOptions(card),revealed:[],selected:false,index}))};
+ renderScoutMarket();
+}
+function scoutPeek(index){
+ const item=scoutOffer?.items[index];if(!item)return;
+ const next=item.clues.findIndex((clue,i)=>!item.revealed.includes(i));
+ if(next<0)return toast('You have uncovered every available clue for this card.');
+ const fee=SCOUT_BASE_FEES[scoutOffer.type]+Math.round((Number(item.card.value)||0)*.001);
+ if(state.credits<fee)return toast('Not enough credits to peek at this card.');
+ state.credits-=fee;item.revealed.push(next);save();renderScoutMarket();
+}
+function toggleScoutCard(index){
+ const item=scoutOffer?.items[index];if(!item)return;
+ const selected=scoutOffer.items.filter(x=>x.selected).length;
+ if(!item.selected&&selected>=scoutOffer.quantity)return toast('You can select only '+scoutOffer.quantity+' card(s) for this offer.');
+ item.selected=!item.selected;renderScoutMarket();
+}
+function buyScoutCards(){
+ if(!scoutOffer)return;
+ const chosen=scoutOffer.items.filter(x=>x.selected);
+ if(chosen.length!==scoutOffer.quantity)return toast('Select exactly '+scoutOffer.quantity+' card(s) first.');
+ const total=chosen.reduce((sum,x)=>sum+(Number(x.card.value)||0),0);
+ if(state.credits<total)return toast('Not enough credits for these selected cards. Total: '+formatUSD(total));
+ if(!confirm('Buy '+chosen.length+' selected card(s) for '+formatUSD(total)+'?'))return;
+ state.credits-=total;
+ chosen.forEach(({card})=>{const tier=getTier(card);state.owned.unshift({...card,rarity:card.type==='Driver'?({Common:'R',Uncommon:'U',Rare:'SR',Epic:'SSR',Legendary:'UR',Mythic:'MR'}[tier]):tier,uid:crypto.randomUUID()});});
+ state.daily.missions.packs=(state.daily.missions.packs||0)+chosen.length;save();scoutOffer=null;renderScoutMarket();
+ toast(chosen.length+' card(s) added to your collection.');
+}
+function renderScoutMarket(){
+ const host=$('scoutMarket');if(!host)return;
+ if(!scoutOffer){host.innerHTML='<div class="empty">Choose a category and generate your first shortlist.</div>';return;}
+ const count=scoutOffer.items.filter(x=>x.selected).length;
+ host.innerHTML='<div class="scout-grid">'+scoutOffer.items.map((item,i)=>{
+  const card=item.card,clues=item.revealed.map(n=>'<div>• <b>'+item.clues[n].label+':</b> '+String(item.clues[n].value).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>').join('');
+  const fee=SCOUT_BASE_FEES[scoutOffer.type]+Math.round((Number(card.value)||0)*.001);
+  const exhausted=item.revealed.length>=item.clues.length;
+  return '<article class="scout-card '+(item.selected?'selected':'')+'"><div class="eyebrow">OPTION '+(i+1)+' · '+getTier(card).toUpperCase()+'</div><div class="mystery">???</div><div class="scout-clues">'+(clues||'<span class="muted">Identity hidden. Peek to reveal a clue.</span>')+'</div><div class="scout-price">Market value: '+formatUSD(card.value)+'</div><div class="muted" style="font-size:11px">'+item.revealed.length+'/'+item.clues.length+' clues revealed</div><div class="scout-actions"><button class="secondary" data-scout-peek="'+i+'" '+(exhausted?'disabled':'')+'>PEEK · '+formatUSD(fee)+'</button><button class="'+(item.selected?'primary':'secondary')+'" data-scout-select="'+i+'">'+(item.selected?'SELECTED ✓':'SELECT CARD')+'</button></div></article>';
+ }).join('')+'</div><div class="scout-buybar"><span><b>'+count+'/'+scoutOffer.quantity+' selected</b> · '+scoutOffer.quantity+' card(s) required</span><button class="primary" id="scoutBuy" '+(count!==scoutOffer.quantity?'disabled':'')+'>BUY SELECTED CARDS</button></div>';
+}
 function openSelectionBox(type){
   const prices={Driver:20000000,Car:3000000,Team:150000000,Principal:5000000,Overall:10000000};
   const cost=prices[type];if(!cost)return;
