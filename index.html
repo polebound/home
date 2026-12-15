@@ -326,9 +326,9 @@ async function loadF1DBTechnicalArchive(){
     let constructorId=null;
     for(const line of file.body.split(/\r?\n/)){
      if(/^- entrantId:/.test(line))constructorId=null;
-     const cm=line.match(/^\s*constructorId:\s*([a-z0-9-]+)/);
+     const cm=line.match(/^\s*-?\s*constructorId:\s*([a-z0-9-]+)/);
      if(cm)constructorId=cm[1];
-     const ch=line.match(/^\s*chassisId:\s*([a-z0-9-]+)/);
+     const ch=line.match(/^\s*-?\s*chassisId:\s*([a-z0-9-]+)/);
      if(ch){
       const id=ch[1];
       if(!byId.has(id))byId.set(id,{years:new Set(),teams:new Set()});
