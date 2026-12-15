@@ -89,9 +89,9 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 </section>
 <section id="shop" class="hidden">
 <div class="section-head"><div><h2>Garage & personnel market</h2><p>Choose the exact item you want. No random result when you buy from the market.</p></div><b>DIRECT PURCHASES</b></div>
-<div class="shelf-tools"><input id="shopSearch" type="search" placeholder="Search drivers, cars, teams, principals…" aria-label="Search the market"><select id="shopSort" class="secondary" style="padding:10px"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Overall rating</option></select></div>
+<div class="shelf-tools"><input id="shopSearch" type="search" placeholder="Search drivers, cars, teams, principals…" aria-label="Search the market"><select id="shopYear" class="secondary" style="padding:10px"><option value="all">All car years</option></select><select id="shopSort" class="secondary" style="padding:10px"><option value="featured">Featured</option><option value="newest">Cars: newest first</option><option value="oldest">Cars: oldest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Overall rating</option></select></div>
 <div class="tabs" id="shopFilters"><button class="active" data-shopfilter="all">All</button><button data-shopfilter="Team">Teams</button><button data-shopfilter="Car">Cars</button><button data-shopfilter="Driver">Drivers</button><button data-shopfilter="Principal">Team principals</button><button data-shopfilter="Overall">Overall cards</button></div>
-<div id="shopGrid" class="cards"></div>
+<div id="shopGrid" class="cards"></div><div style="display:flex;justify-content:center;margin:18px 0"><button id="shopMore" class="secondary hidden" type="button">SHOW MORE ITEMS</button></div>
 <p class="note">Market prices are fixed before purchase and paid with in-game credits. Every purchase adds the exact displayed item to your collection. Historical photos are loaded from Wikimedia Commons where available; each image links to its source and licence details.</p>
 </section>
 <section id="collection" class="hidden"><div class="section-head"><div><h2>Card shelf</h2><p>Manage your collection. Sell cards for virtual credits.</p></div><b id="collectionCount">0 cards</b></div><div class="shelf-tools"><input id="shelfSearch" type="search" placeholder="Search drivers, cars or teams…" aria-label="Search your card collection"><span class="muted" style="font-size:12px">Find a card in your garage</span></div><div class="tabs" id="filters"><button class="active" data-filter="all">All</button><button data-filter="Driver">Drivers</button><button data-filter="Car">Cars</button><button data-filter="Team">Teams</button></div><div id="shelf" class="cards"><div class="empty">No cards yet. Open a pack to start collecting.</div></div></section>
@@ -275,14 +275,18 @@ async function loadHistoricalDatabase(){
 }
 
 async function loadF1DBTechnicalArchive(){
-  const cacheKey='gridGachaF1DBTechnical_v3';
-  const cacheVersion='f1db-live-single-split-v1';
+  const cacheKey='gridGachaF1DBTechnical_v4';
+  const cacheVersion='f1db-chassis-years-1950-2026-v2';
   const addRows=rows=>{
     let added=0;
     for(const row of rows){
       if(!row||!row.name)continue;
       const duplicate=DB.some(c=>c.id===row.id||(c.type===row.type&&c.name.toLowerCase()===row.name.toLowerCase()));
       if(!duplicate){DB.push(row);added++;}
+      else if(row.type==='Car'){
+        const existing=DB.find(c=>c.id===row.id||(c.type===row.type&&c.name.toLowerCase()===row.name.toLowerCase()));
+        if(existing&&row.years?.length){existing.years=row.years;existing.year=row.year;existing.era=row.era;existing.team=row.team;}
+      }
     }
     return added;
   };
@@ -299,32 +303,39 @@ async function loadF1DBTechnicalArchive(){
       const wins=Number(item.totalRaceWins||item.totalChampionshipWins||0);
       const rarity=wins>=30?'UR':wins>=10?'SSR':wins>=3?'SR':'R';
       const value=type==='Car'?500:type==='Driver'?Math.max(260,300+wins*12):type==='Team'?Math.max(300,350+wins*10):300;
-      out.push({id,name,type,era:type==='Car'?'F1 chassis register · 1950–2026':type==='Driver'?'F1 driver archive · 1950–2026':type==='Team'?'F1 constructor archive · 1950–2026':'F1 technical archive',team:maker,rarity,value,number:type==='Driver'?(item.permanentNumber||item.abbreviation||'F1'):type==='Car'?'CHASSIS':type==='Team'?'TEAM':'F1',externalUrl:item.url||''});
+      const years=type==='Car'?(lookups.chassisYears?.[item.id]||[]):[];
+      const year=years.length?Math.min(...years):null;
+      out.push({id,name,type,era:type==='Car'?(years.length?years.join(', '):'F1 chassis · year not indexed'):type==='Driver'?'F1 driver archive · 1950–2026':type==='Team'?'F1 constructor archive · 1950–2026':'F1 technical archive',team:maker,rarity,value,number:type==='Driver'?(item.permanentNumber||item.abbreviation||'F1'):type==='Car'?'CHASSIS':type==='Team'?'TEAM':'F1',year,years,externalUrl:item.url||''});
     }
     return out;
   };
-  const processDataset=root=>{
-    if(!root||typeof root!=='object')return [];
-    const constructors=root.constructors||[];
-    const engineManufacturers=root.engineManufacturers||[];
+  const buildRows=(data)=>{
+    const constructors=data.constructors||[],engineManufacturers=data.engineManufacturers||[];
+    const chassisYears={};
+    for(const row of data.seasonsEntrantsChassis||data.seasonsEntrantsChassisEntries||[]){
+      if(!row?.chassisId||!row.year)continue;
+      (chassisYears[row.chassisId] ||= new Set()).add(Number(row.year));
+    }
     const lookups={
       constructors:Object.fromEntries(constructors.map(x=>[x.id,x.name||x.fullName||x.id])),
-      engineManufacturers:Object.fromEntries(engineManufacturers.map(x=>[x.id,x.name||x.id]))
+      engineManufacturers:Object.fromEntries(engineManufacturers.map(x=>[x.id,x.name||x.fullName||x.id])),
+      chassisYears:Object.fromEntries(Object.entries(chassisYears).map(([id,years])=>[id,[...years].sort((a,b)=>a-b)]))
     };
-    let rows=[];
-    rows.push(...makeRows('Driver',root.drivers,lookups));
-    rows.push(...makeRows('Team',constructors,lookups));
-    rows.push(...makeRows('Car',root.chassis,lookups));
-    rows.push(...makeRows('Engine',root.engines,lookups));
-    rows.push(...makeRows('Engine Manufacturer',engineManufacturers,lookups));
-    rows.push(...makeRows('Tyre Manufacturer',root.tyreManufacturers,lookups));
-    return rows;
+    return [
+      ...makeRows('Driver',data.drivers,lookups),
+      ...makeRows('Team',constructors,lookups),
+      ...makeRows('Car',data.chassis,lookups),
+      ...makeRows('Engine',data.engines,lookups),
+      ...makeRows('Engine Manufacturer',engineManufacturers,lookups),
+      ...makeRows('Tyre Manufacturer',data.tyreManufacturers,lookups)
+    ];
   };
   try{
     const cached=localStorage.getItem(cacheKey);
     if(cached){
       const parsed=JSON.parse(cached);
-      if(parsed.version===cacheVersion&&Array.isArray(parsed.rows)){
+      const cachedCars=(parsed.rows||[]).filter(x=>x.type==='Car').length;
+      if(parsed.version===cacheVersion&&Array.isArray(parsed.rows)&&cachedCars>100){
         addRows(parsed.rows);
         $('databaseCount').textContent=DB.length.toLocaleString()+' F1 records';
         renderDatabase();render();return;
@@ -351,28 +362,28 @@ async function loadF1DBTechnicalArchive(){
       catch(error){lastError=error;}
     }
     if(!zip)throw lastError||new Error('F1DB archive unavailable');
-    let additions=[];
+    let data={};
     for(const [path,file] of Object.entries(zip.files)){
       if(file.dir||!path.toLowerCase().endsWith('.json'))continue;
       let parsed;try{parsed=JSON.parse(await file.async('string'));}catch(e){continue;}
-      if(parsed&&Array.isArray(parsed.chassis)){
-        additions.push(...processDataset(parsed));
-        continue;
-      }
+      if(parsed&&Array.isArray(parsed.chassis)){data=parsed;break;}
       const p=path.toLowerCase();
-      const field=p.includes('chassis')?'chassis':p.includes('engine-manufacturers')?'engineManufacturers':p.includes('tyre-manufacturers')?'tyreManufacturers':p.includes('constructors')?'constructors':p.includes('drivers')?'drivers':p.includes('engines')?'engines':'';
+      const fields=['seasonsEntrantsChassis','engineManufacturers','tyreManufacturers','constructors','drivers','chassis','engines'];
+      const field=fields.find(key=>p.includes(key.toLowerCase().replace(/[A-Z]/g,m=>'-'+m.toLowerCase()))||p.includes(key.toLowerCase()));
       if(!field)continue;
       const records=Array.isArray(parsed)?parsed:Array.isArray(parsed[field])?parsed[field]:Object.values(parsed||{}).find(Array.isArray)||[];
-      const type=field==='chassis'?'Car':field==='constructors'?'Team':field==='drivers'?'Driver':field==='engines'?'Engine':field==='engineManufacturers'?'Engine Manufacturer':'Tyre Manufacturer';
-      additions.push(...makeRows(type,records));
+      data[field]=records;
     }
-    const count=addRows(additions);
+    const additions=buildRows(data);
+    const carCount=additions.filter(x=>x.type==='Car').length;
+    if(carCount<100)throw new Error('F1DB archive returned only '+carCount+' chassis records');
+    addRows(additions);
     try{localStorage.setItem(cacheKey,JSON.stringify({version:cacheVersion,rows:additions}));}catch(e){}
-    $('databaseCount').textContent=DB.length.toLocaleString()+' F1 records · '+count+' added from F1DB';
+    $('databaseCount').textContent=DB.filter(x=>x.type==='Car').length.toLocaleString()+' F1 chassis · '+carCount.toLocaleString()+' loaded';
     renderDatabase();render();
   }catch(error){
     console.warn('F1DB archive could not load:',error);
-    $('databaseCount').textContent='Historical list partially loaded · F1DB archive unavailable';
+    $('databaseCount').textContent='F1 chassis archive unavailable · '+(DB.filter(x=>x.type==='Car').length)+' loaded';
   }
 }
 function renderDatabase(){
@@ -530,7 +541,7 @@ function cardHTML(c,mode='shelf'){
   return '<article class="card '+tier+(mode==='reveal'?' pull-card':'')+'"><div class="tag">'+tier.toUpperCase()+' · '+c.type.toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+cardName+' '+c.type+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+cardName+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="image-credit">Photo search: Wikimedia Commons</div><div class="bottom"><span>◈ '+c.value+' CR</span>'+action+'</div></article>';
 }
 function sellCard(uid){let i=state.owned.findIndex(c=>c.uid===uid);if(i<0)return;let c=state.owned[i];if(!confirm('Sell '+c.name+' for '+Math.round(c.value*.55)+' credits?'))return;state.credits+=Math.round(c.value*.55);state.owned.splice(i,1);Object.keys(state.lineup).forEach(k=>{if(state.lineup[k]===uid)state.lineup[k]=null});save();toast('Card sold. Credits added.')}
-let shopFilter='all',shopQuery='',shopSort='featured';
+let shopFilter='all',shopQuery='',shopSort='featured',shopYear='all',shopLimit=60;
 function marketPrice(c){const base=Number(c.value)||300;const multiplier=c.type==='Driver'?2.8:0.72;return Math.max(150,Math.round(base*multiplier));}
 function buyMarketItem(id){
   const c=DB.find(x=>x.id===id);if(!c)return toast('That market item is unavailable.');
@@ -542,21 +553,36 @@ function buyMarketItem(id){
 function shopCardHTML(c){
   const safe=String(c.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const price=marketPrice(c),tier=getTier(c);
-  return '<article class="card '+tier+'"><div class="tag">'+tier.toUpperCase()+' · '+String(c.type).toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+safe+' '+String(c.type)+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+safe+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="bottom"><span>◈ '+price.toLocaleString()+' CR</span><button data-action="buy-item" data-id="'+String(c.id)+'">BUY ITEM</button></div><div class="image-credit">Wikimedia Commons image search</div></article>';
+  return '<article class="card '+tier+'"><div class="tag">'+tier.toUpperCase()+' · '+String(c.type).toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+safe+' '+String(c.team||'')+' '+String(c.type)+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+safe+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="bottom"><span>◈ '+price.toLocaleString()+' CR</span><button data-action="buy-item" data-id="'+String(c.id)+'">BUY ITEM</button></div><div class="image-credit">Wikimedia Commons image search</div></article>';
 }
 function renderShop(){
   if(!$('shopGrid'))return;
   let items=DB.filter(c=>['Team','Car','Driver','Principal','Overall'].includes(c.type));
   if(shopFilter!=='all')items=items.filter(c=>c.type===shopFilter);
+  if(shopYear!=='all')items=items.filter(c=>c.type==='Car'&&(c.years||[]).includes(Number(shopYear)));
   if(shopQuery)items=items.filter(c=>(c.name+' '+c.team+' '+c.era+' '+c.type).toLowerCase().includes(shopQuery));
   if(shopSort==='low')items.sort((a,b)=>marketPrice(a)-marketPrice(b));
   else if(shopSort==='high')items.sort((a,b)=>marketPrice(b)-marketPrice(a));
   else if(shopSort==='rating')items.sort((a,b)=>Number(b.number)-Number(a.number));
-  $('shopGrid').innerHTML=items.map(shopCardHTML).join('')||'<div class="empty">No matching market items.</div>';
+  else if(shopSort==='newest')items.sort((a,b)=>(b.year||0)-(a.year||0)||a.name.localeCompare(b.name));
+  else if(shopSort==='oldest')items.sort((a,b)=>(a.year||9999)-(b.year||9999)||a.name.localeCompare(b.name));
+  else if(shopFilter==='Car'||shopYear!=='all')items.sort((a,b)=>(b.year||0)-(a.year||0)||a.name.localeCompare(b.name));
+  const total=items.length,shown=items.slice(0,shopLimit);
+  $('shopGrid').innerHTML=shown.map(shopCardHTML).join('')||'<div class="empty">No matching market items.</div>';
+  const more=$('shopMore');if(more){more.classList.toggle('hidden',shown.length>=total);more.textContent='SHOW MORE ITEMS ('+(total-shown.length)+' LEFT)';}
+  hydrateCommonsImages();
 }
-$('shopSearch').addEventListener('input',e=>{shopQuery=e.target.value.toLowerCase();renderShop();hydrateCommonsImages();});
-$('shopSort').addEventListener('change',e=>{shopSort=e.target.value;renderShop();hydrateCommonsImages();});
-document.querySelectorAll('#shopFilters button').forEach(b=>b.onclick=()=>{shopFilter=b.dataset.shopfilter;document.querySelectorAll('#shopFilters button').forEach(x=>x.classList.toggle('active',x===b));renderShop();hydrateCommonsImages();});
+function populateShopYears(){
+  const select=$('shopYear');if(!select)return;
+  select.innerHTML='<option value="all">All car years</option>';
+  for(let year=2026;year>=1950;year--){const option=document.createElement('option');option.value=String(year);option.textContent=String(year);select.appendChild(option);}
+}
+populateShopYears();
+$('shopSearch').addEventListener('input',e=>{shopQuery=e.target.value.toLowerCase();shopLimit=60;renderShop();});
+$('shopYear').addEventListener('change',e=>{shopYear=e.target.value;shopFilter='Car';shopLimit=60;document.querySelectorAll('#shopFilters button').forEach(x=>x.classList.toggle('active',x.dataset.shopfilter==='Car'));renderShop();});
+$('shopSort').addEventListener('change',e=>{shopSort=e.target.value;shopLimit=60;renderShop();});
+$('shopMore').addEventListener('click',()=>{shopLimit+=60;renderShop();});
+document.querySelectorAll('#shopFilters button').forEach(b=>b.onclick=()=>{shopFilter=b.dataset.shopfilter;if(shopFilter!=='Car'){shopYear='all';$('shopYear').value='all';}shopLimit=60;document.querySelectorAll('#shopFilters button').forEach(x=>x.classList.toggle('active',x===b));renderShop();});
 let filter='all',shelfQuery='';$('shelfSearch').addEventListener('input',e=>{shelfQuery=e.target.value.toLowerCase();render()});document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('active',x===b));render()});
 function selectForTeam(uid){let c=state.owned.find(x=>x.uid===uid);if(!c)return;let key={Team:'team',Driver:!state.lineup.driver1?'driver1':'driver2',Car:'car',Principal:'principal'}[c.type];if(!key)return;if(c.type==='Driver'&&state.lineup.driver1&&state.lineup.driver2)return toast('Both driver slots are full.');if(c.type!=='Driver'&&state.lineup[key])return toast('That slot is already full.');state.lineup[key]=uid;save();toast(c.name+' added to lineup.')}
 function clearTeam(){state.lineup={team:null,driver1:null,driver2:null,car:null,principal:null};save()}
