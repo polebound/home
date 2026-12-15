@@ -641,7 +641,7 @@ function startScoutMarket(){
  const shuffled=pool.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
  const offers=shuffled.slice(0,10);
  while(offers.length<10)offers.push(choose(pool));
- scoutOffer={type,quantity,items:offers.map((card,index)=>{const clues=scoutClueOptions(card);for(let i=clues.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[clues[i],clues[j]]=[clues[j],clues[i]];}return {card,clues,revealed:[],selected:false,index};})};
+ scoutOffer={type,quantity,items:offers.map((card,index)=>{const clues=scoutClueOptions(card);for(let i=clues.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[clues[i],clues[j]]=[clues[j],clues[i]];}const marketValue=Math.max(100000,Number(card.value)||100000),buyMultiplier=.65+Math.random()*.30,price=Math.max(100000,Math.round(marketValue*buyMultiplier/100000)*100000);return {card,price,clues,revealed:[],selected:false,index};})};
  renderScoutMarket();
 }
 function scoutPeek(index){
@@ -662,9 +662,9 @@ function buyScoutCards(){
  if(!scoutOffer)return;
  const chosen=scoutOffer.items.filter(x=>x.selected);
  if(chosen.length!==scoutOffer.quantity)return toast('Select exactly '+scoutOffer.quantity+' card(s) first.');
- const total=chosen.reduce((sum,x)=>sum+(Number(x.card.value)||0),0);
+ const total=chosen.reduce((sum,x)=>sum+(Number(x.price)||100000),0);
  if(state.credits<total)return toast('Not enough credits for these selected cards. Total: '+formatUSD(total));
- if(!confirm('Buy '+chosen.length+' selected card(s) for '+formatUSD(total)+'?'))return;
+ if(!confirm('Buy '+chosen.length+' selected card(s) for '+formatUSD(total)+'? Prices are randomized; resale returns 75% of current market value, so you may profit or lose.'))return;
  state.credits-=total;
  const purchased=chosen.map(({card})=>{const tier=getTier(card);return {...card,rarity:card.type==='Driver'?({Common:'R',Uncommon:'U',Rare:'SR',Epic:'SSR',Legendary:'UR',Mythic:'MR'}[tier]):tier,uid:crypto.randomUUID()};});
  state.owned.unshift(...purchased);
