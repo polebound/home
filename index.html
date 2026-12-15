@@ -478,8 +478,20 @@ async function showSeasonStandings(season){
 document.getElementById('databaseSearch').addEventListener('input',e=>{databaseQuery=e.target.value.toLowerCase();databaseLimit=60;renderDatabase();});
 document.querySelectorAll('#databaseFilters button').forEach(b=>b.onclick=()=>{databaseFilter=b.dataset.dbfilter;databaseLimit=60;document.querySelectorAll('#databaseFilters button').forEach(x=>x.classList.toggle('active',x===b));renderDatabase();});
 
-let state;try{state=JSON.parse(localStorage.getItem('gridGachaSave')||'null')}catch(error){console.warn('Could not read local save:',error);state=null}if(!state||typeof state!=='object'||Array.isArray(state))state={credits:2500,owned:[],teams:[],lineup:{team:null,driver1:null,driver2:null,car:null}};if(!Number.isFinite(Number(state.credits)))state.credits=2500;
-if(state.currencyVersion!==1){const oldBalance=Math.max(0,Number(state.credits)||2500);state.credits=Math.max(10000000000,oldBalance*4000000);const cv=c=>{if(c&&['Driver','Car','Team','Principal','Overall'].includes(c.type))c.value=usdCardValue(c);};(state.owned||[]).forEach(cv);(state.teams||[]).forEach(t=>{(t.cards||[]).forEach(cv);t.value=(t.cards||[]).reduce((a,c)=>a+(Number(c.value)||0),0);});state.currencyVersion=1;}
+let state;try{state=JSON.parse(localStorage.getItem('gridGachaSave')||'null')}catch(error){console.warn('Could not read local save:',error);state=null}
+const STARTING_CREDITS=250000000;
+if(!state||typeof state!=='object'||Array.isArray(state))state={credits:STARTING_CREDITS,owned:[],teams:[],lineup:{team:null,driver1:null,driver2:null,car:null},currencyVersion:2};
+if(!Number.isFinite(Number(state.credits)))state.credits=STARTING_CREDITS;
+if(state.currencyVersion!==2){
+ const oldBalance=Math.max(0,Number(state.credits)||2500);
+ // Existing established saves keep their earned balance. Only the untouched old starter wallet is reduced.
+ if(state.currencyVersion===1){if(!(state.owned||[]).length&&!(state.teams||[]).length&&oldBalance===10000000000)state.credits=STARTING_CREDITS;}
+ else state.credits=Math.max(STARTING_CREDITS,oldBalance*100000);
+ const cv=c=>{if(c&&['Driver','Car','Team','Principal','Overall'].includes(c.type))c.value=usdCardValue(c);};
+ (state.owned||[]).forEach(cv);
+ (state.teams||[]).forEach(t=>{(t.cards||[]).forEach(cv);t.value=(t.cards||[]).reduce((a,c)=>a+(Number(c.value)||0),0);});
+ state.currencyVersion=2;
+}
 state.owned=Array.isArray(state.owned)?state.owned:[];
 state.teams=Array.isArray(state.teams)?state.teams:[];
 if(state.valuationVersion!==2){
