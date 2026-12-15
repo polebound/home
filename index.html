@@ -89,7 +89,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 </section>
 <section id="shop" class="hidden">
 <div class="section-head"><div><h2>Garage & personnel market</h2><p>Choose the exact item you want. No random result when you buy from the market.</p></div><b id="carMarketCount">DIRECT PURCHASES · HISTORICAL CARS LOADING</b></div>
-<div class="shelf-tools"><input id="shopSearch" type="search" placeholder="Search drivers, cars, teams, principals…" aria-label="Search the market"><select id="shopYear" class="secondary" style="padding:10px"><option value="all">All car years</option></select><select id="shopTeam" class="secondary" style="padding:10px"><option value="all">All car teams</option></select><select id="shopSort" class="secondary" style="padding:10px"><option value="featured">Featured</option><option value="newest">Cars: newest first</option><option value="oldest">Cars: oldest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Overall rating</option></select></div>
+<div class="shelf-tools"><input id="shopSearch" type="search" placeholder="Search drivers, cars, teams, principals…" aria-label="Search the market"><select id="shopYear" class="secondary" style="padding:10px"><option value="all">All years</option></select><select id="shopTeam" class="secondary" style="padding:10px"><option value="all">All teams</option></select><select id="shopSort" class="secondary" style="padding:10px"><option value="featured">Featured</option><option value="newest">Cars: newest first</option><option value="oldest">Cars: oldest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Overall rating</option></select></div>
 <div class="tabs" id="shopFilters"><button class="active" data-shopfilter="all">All</button><button data-shopfilter="Team">Teams</button><button data-shopfilter="Car">Cars</button><button data-shopfilter="Driver">Drivers</button><button data-shopfilter="Principal">Team principals</button><button data-shopfilter="Overall">Overall cards</button></div>
 <div id="shopGrid" class="cards"></div><div style="display:flex;justify-content:center;margin:18px 0"><button id="shopMore" class="secondary hidden" type="button">SHOW MORE ITEMS</button></div>
 <p class="note">Market prices are fixed before purchase and paid with in-game credits. Every purchase adds the exact displayed item to your collection. Historical photos are loaded from Wikimedia Commons where available; each image links to its source and licence details.</p>
@@ -532,8 +532,8 @@ function renderShop(){
   if(!$('shopGrid'))return;
   let items=DB.filter(c=>['Team','Car','Driver','Principal','Overall'].includes(c.type));
   if(shopFilter!=='all')items=items.filter(c=>c.type===shopFilter);
-  if(shopYear!=='all')items=items.filter(c=>c.type==='Car'&&(c.years||[]).includes(Number(shopYear)));
-  if(shopTeam!=='all')items=items.filter(c=>c.type==='Car'&&(c.teams||[c.team]).includes(shopTeam));
+  if(shopYear!=='all')items=items.filter(c=>shopCardHasYear(c,Number(shopYear)));
+  if(shopTeam!=='all')items=items.filter(c=>shopCardHasTeam(c,shopTeam));
   if(shopQuery)items=items.filter(c=>(c.name+' '+c.team+' '+c.era+' '+c.type).toLowerCase().includes(shopQuery));
   if(shopSort==='low')items.sort((a,b)=>marketPrice(a)-marketPrice(b));
   else if(shopSort==='high')items.sort((a,b)=>marketPrice(b)-marketPrice(a));
@@ -546,23 +546,40 @@ function renderShop(){
   const more=$('shopMore');if(more){more.classList.toggle('hidden',shown.length>=total);more.textContent='SHOW MORE ITEMS ('+(total-shown.length)+' LEFT)';}
   hydrateCommonsImages();
 }
+function shopCardHasYear(c,year){
+  if((c.years||[]).map(Number).includes(year)||Number(c.year)===year)return true;
+  const era=String(c.era||'');
+  const decades=[...era.matchAll(/(19|20)\d0s/gi)].map(m=>Number(m[0].slice(0,4)));
+  if(decades.length&&decades.some(start=>year>=start&&year<=start+9))return true;
+  const range=era.match(/\b((?:19|20)\d{2})\s*[–—-]\s*((?:19|20)\d{2}|present|current)/i);
+  if(range){const start=Number(range[1]),end=/present|current/i.test(range[2])?2026:Number(range[2]);return year>=start&&year<=end;}
+  return false;
+}
+function shopCardHasTeam(c,team){
+  if(c.type==='Team'&&c.name===team)return true;
+  const names=[...(c.teams||[]),...String(c.team||'').split(/\s*\/\s*/)].map(x=>String(x).trim());
+  return names.includes(team);
+}
 function populateShopYears(){
   const select=$('shopYear');if(!select)return;
-  select.innerHTML='<option value="all">All car years</option>';
+  select.innerHTML='<option value="all">All years</option>';
   for(let year=2026;year>=1950;year--){const option=document.createElement('option');option.value=String(year);option.textContent=String(year);select.appendChild(option);}
 }
 function populateShopTeams(){
  const select=$('shopTeam');if(!select)return;const selected=shopTeam,teams=new Set();
- DB.filter(x=>x.type==='Car').forEach(c=>(c.teams||[c.team]).forEach(t=>{if(t&&t!=='Formula 1')teams.add(t);}));
- select.innerHTML='<option value="all">All car teams</option>';
+ DB.forEach(c=>{
+  if(c.type==='Team'&&c.name)teams.add(c.name);
+  [...(c.teams||[]),...String(c.team||'').split(/\s*\/\s*/)].forEach(t=>{if(t&&t!=='Formula 1'&&t!=='All teams')teams.add(String(t).trim());});
+ });
+ select.innerHTML='<option value="all">All teams</option>';
  [...teams].sort((a,b)=>a.localeCompare(b)).forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;select.appendChild(o);});
  if(selected!=='all'&&teams.has(selected))select.value=selected;else shopTeam='all';
 }
 
 populateShopYears();populateShopTeams();
 $('shopSearch').addEventListener('input',e=>{shopQuery=e.target.value.toLowerCase();shopLimit=60;renderShop();});
-$('shopYear').addEventListener('change',e=>{shopYear=e.target.value;shopFilter='Car';shopLimit=60;document.querySelectorAll('#shopFilters button').forEach(x=>x.classList.toggle('active',x.dataset.shopfilter==='Car'));renderShop();});
-$('shopTeam').addEventListener('change',e=>{shopTeam=e.target.value;shopFilter='Car';shopLimit=60;document.querySelectorAll('#shopFilters button').forEach(x=>x.classList.toggle('active',x.dataset.shopfilter==='Car'));renderShop();});
+$('shopYear').addEventListener('change',e=>{shopYear=e.target.value;shopFilter='all';shopLimit=60;document.querySelectorAll('#shopFilters button').forEach(x=>x.classList.toggle('active',x.dataset.shopfilter==='all'));renderShop();});
+$('shopTeam').addEventListener('change',e=>{shopTeam=e.target.value;shopFilter='all';shopLimit=60;document.querySelectorAll('#shopFilters button').forEach(x=>x.classList.toggle('active',x.dataset.shopfilter==='all'));renderShop();});
 $('shopSort').addEventListener('change',e=>{shopSort=e.target.value;shopLimit=60;renderShop();});
 $('shopMore').addEventListener('click',()=>{shopLimit+=60;renderShop();});
 document.querySelectorAll('#shopFilters button').forEach(b=>b.onclick=()=>{shopFilter=b.dataset.shopfilter;if(shopFilter!=='Car'){shopYear='all';shopTeam='all';$('shopYear').value='all';$('shopTeam').value='all';}shopLimit=60;document.querySelectorAll('#shopFilters button').forEach(x=>x.classList.toggle('active',x===b));renderShop();});
