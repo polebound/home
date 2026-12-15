@@ -531,7 +531,7 @@ const SCOUT_BASE_FEES={Driver:250000,Car:100000,Team:1000000,Principal:150000,Ov
 function scoutClueOptions(card){
  const options=[];
  const add=(label,value)=>{if(value!==undefined&&value!==null&&String(value).trim()!==''&&String(value)!=='0')options.push({label,value:String(Array.isArray(value)?value.join(', '):value)});};
- if(card.type==='Driver'){add('Nationality',card.nationality||card.country);const racingNumber=String(card.number??'').trim();if(/^\d{1,2}$/.test(racingNumber)&&Number(racingNumber)>0)add('Racing number',racingNumber);add('Team',card.team||card.constructor);add('Career era',card.era);add('Debut / season',card.year||card.season);add('Championships',card.championships||card.titles);add('Wins',card.wins);}
+ if(card.type==='Driver'){add('Nationality',card.nationality||card.country);add('Team',card.team||card.constructor);add('Career era',card.era);add('Debut / season',card.year||card.season);add('Championships',card.championships||card.titles);add('Wins',card.wins);}
  else if(card.type==='Car'){add('Year(s)',card.years||card.year||card.season);add('Constructor',card.team||card.constructor);add('Drivers',card.drivers||card.driver);add('Engine',card.engine);add('Era',card.era);add('Chassis',card.chassis);}
  else if(card.type==='Team'){add('Country',card.nationality||card.country);add('First season',card.year||card.firstYear||card.season);add('Team era',card.era);add('Base',card.base);}
  else if(card.type==='Principal'){add('Nationality',card.nationality||card.country);add('Team',card.team||card.constructor);add('Active era',card.era);add('Role',card.role);}
@@ -547,14 +547,14 @@ function startScoutMarket(){
  const shuffled=pool.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
  const offers=shuffled.slice(0,10);
  while(offers.length<10)offers.push(choose(pool));
- scoutOffer={type,quantity,items:offers.map((card,index)=>({card,clues:scoutClueOptions(card),revealed:[],selected:false,index}))};
+ scoutOffer={type,quantity,items:offers.map((card,index)=>{const clues=scoutClueOptions(card);for(let i=clues.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[clues[i],clues[j]]=[clues[j],clues[i]];}return {card,clues,revealed:[],selected:false,index};})};
  renderScoutMarket();
 }
 function scoutPeek(index){
  const item=scoutOffer?.items[index];if(!item)return;
  const next=item.clues.findIndex((clue,i)=>!item.revealed.includes(i));
  if(next<0)return toast('You have uncovered every available clue for this card.');
- const fee=SCOUT_BASE_FEES[scoutOffer.type]+Math.round((Number(item.card.value)||0)*.001);
+ const fee=SCOUT_BASE_FEES[scoutOffer.type];
  if(state.credits<fee)return toast('Not enough credits to peek at this card.');
  state.credits-=fee;item.revealed.push(next);save();renderScoutMarket();
 }
@@ -581,10 +581,10 @@ function renderScoutMarket(){
  if(!scoutOffer){host.innerHTML='<div class="empty">Choose a category and generate your first shortlist.</div>';return;}
  const count=scoutOffer.items.filter(x=>x.selected).length;
  host.innerHTML='<div class="scout-grid">'+scoutOffer.items.map((item,i)=>{
-  const card=item.card,marketValue=currentCardMarketValue(card),clues=item.revealed.map(n=>'<div>• <b>'+item.clues[n].label+':</b> '+String(item.clues[n].value).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>').join('');
-  const fee=SCOUT_BASE_FEES[scoutOffer.type]+Math.round((Number(card.value)||0)*.001);
+  const card=item.card,clues=item.revealed.map(n=>'<div>• <b>'+item.clues[n].label+':</b> '+String(item.clues[n].value).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>').join('');
+  const fee=SCOUT_BASE_FEES[scoutOffer.type];
   const exhausted=item.revealed.length>=item.clues.length;
-  return '<article class="scout-card '+(item.selected?'selected':'')+'"><div class="eyebrow">OPTION '+(i+1)+' · '+getTier(card).toUpperCase()+'</div><div class="mystery">???</div><div class="scout-clues">'+(clues||'<span class="muted">Identity hidden. Peek to reveal a clue.</span>')+'</div><div class="scout-price"><small>Current market value</small>'+formatUSD(marketValue)+'</div><div class="muted" style="font-size:11px">'+item.revealed.length+'/'+item.clues.length+' clues revealed</div><div class="scout-actions"><button class="secondary" data-scout-peek="'+i+'" '+(exhausted?'disabled':'')+'>PEEK · '+formatUSD(fee)+'</button><button class="'+(item.selected?'primary':'secondary')+'" data-scout-select="'+i+'">'+(item.selected?'SELECTED ✓':'SELECT CARD')+'</button></div></article>';
+  const tier=getTier(card),tierTag=(tier==='Common'||tier==='Uncommon')?'':' · '+tier.toUpperCase();return '<article class="scout-card '+(item.selected?'selected':'')+'"><div class="eyebrow">OPTION '+(i+1)+tierTag+'</div><div class="mystery">???</div><div class="scout-clues">'+(clues||'<span class="muted">Identity hidden. Peek to reveal a random fact.</span>')+'</div><div class="muted" style="font-size:11px">'+item.revealed.length+'/'+item.clues.length+' facts revealed</div><div class="scout-actions"><button class="secondary" data-scout-peek="'+i+'" '+(exhausted?'disabled':'')+'>PEEK · '+formatUSD(fee)+'</button><button class="'+(item.selected?'primary':'secondary')+'" data-scout-select="'+i+'">'+(item.selected?'SELECTED ✓':'SELECT CARD')+'</button></div></article>';
  }).join('')+'</div><div class="scout-buybar"><span><b>'+count+'/'+scoutOffer.quantity+' selected</b> · '+scoutOffer.quantity+' card(s) required</span><button class="primary" id="scoutBuy" '+(count!==scoutOffer.quantity?'disabled':'')+'>BUY SELECTED CARDS</button></div>';
 }
 function openSelectionBox(type){
