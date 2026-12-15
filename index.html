@@ -541,9 +541,13 @@ function scoutClueOptions(card){
 }
 function startScoutMarket(){
  const type=$('scoutType').value,quantity=Number($('scoutQuantity').value),pool=DB.filter(c=>c.type===type&&!c.directOnly);
- if(pool.length<10)return toast('This category needs at least 10 available cards.');
+ if(!pool.length)return toast('No cards are currently available in this category. Try again after the catalogue loads.');
+ // Always create ten offers. If a category has fewer than ten unique cards,
+ // fill the remaining slots with independent random draws from that category.
  const shuffled=pool.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
- scoutOffer={type,quantity,items:shuffled.slice(0,10).map((card,index)=>({card,clues:scoutClueOptions(card),revealed:[],selected:false,index}))};
+ const offers=shuffled.slice(0,10);
+ while(offers.length<10)offers.push(choose(pool));
+ scoutOffer={type,quantity,items:offers.map((card,index)=>({card,clues:scoutClueOptions(card),revealed:[],selected:false,index}))};
  renderScoutMarket();
 }
 function scoutPeek(index){
