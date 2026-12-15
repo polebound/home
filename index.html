@@ -54,7 +54,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 .google-signin{width:100%;display:flex;justify-content:center;align-items:center;gap:12px;margin:20px 0 8px;padding:14px 18px;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .18s,box-shadow .18s}
 .google-signin:hover{transform:translateY(-2px);box-shadow:0 8px 24px #0005;background:#f8faff}
 .google-g{font-size:21px;font-weight:800;font-family:Arial,sans-serif;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75%);color:transparent;background-clip:text;-webkit-background-clip:text}
-</style><script src="supabase-config.js"></script></head>
+.upgrade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:16px 0}.upgrade-part{background:#101824;border:1px solid #34465d;border-radius:12px;padding:14px}.upgrade-part h3{margin:0 0 5px;font-size:14px}.upgrade-part p{margin:4px 0;color:var(--muted);font-size:12px}.part-bar{height:7px;background:#293547;border-radius:8px;overflow:hidden;margin:9px 0}.part-bar span{display:block;height:100%;background:linear-gradient(90deg,#8de0c1,#f3cb76,#f12b48)}.part-stats{display:flex;justify-content:space-between;font-size:11px;color:#c5d0de}</style><script src="supabase-config.js"></script></head>
 <body>
 <header><div class="brand">GRID<span>GACHA</span></div><nav><button class="active" data-view="home">Home</button><button data-view="collection">Collection</button><button data-view="team">My Team</button><button data-view="database">Database</button></nav><div style="display:flex;align-items:center;gap:10px"><button class="secondary" id="accountButton" onclick="openAccount()">SIGN IN</button><div class="credits">◈ <b id="credits">2,500</b></div></div></header>
 <main>
@@ -75,7 +75,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 <div style="display:flex;justify-content:center;margin:22px"><button id="databaseMore" class="secondary" onclick="showMoreDatabase()">LOAD MORE</button></div>
 <p class="note">Historical records are loaded from the Jolpica-F1 historical data API. Short-lived constructors and independent entrants are included. Photos are searched separately and may not exist for every subject.</p>
 </section>
-<section id="team" class="hidden"><div class="section-head"><div><h2>Team builder</h2><p>Choose one constructor, two drivers and one car.</p></div><button class="secondary" onclick="clearTeam()">CLEAR LINEUP</button></div><div class="panel"><div class="eyebrow">YOUR RACE SQUAD</div><div class="team-slots" id="teamSlots"></div><div class="rowline"><span class="muted">Lineup value</span><b id="lineupValue">0 CR</b></div><div style="display:flex;gap:10px;margin-top:15px;flex-wrap:wrap"><button class="primary" onclick="saveTeam()">SAVE TEAM</button><button class="secondary" onclick="sellTeam()">SELL COMPLETE TEAM (+25% BONUS)</button></div></div><div class="section-head"><div><h2>Available cards</h2><p>Select a card to fill the next matching slot.</p></div></div><div id="teamCards" class="cards"></div><div class="section-head"><div><h2>Saved teams</h2><p>Sell a full lineup as one collection.</p></div></div><div id="savedTeams"></div></section>
+<section id="team" class="hidden"><div class="section-head"><div><h2>Team builder</h2><p>Choose one constructor, two drivers and one car.</p></div><button class="secondary" onclick="clearTeam()">CLEAR LINEUP</button></div><div class="panel"><div class="eyebrow">YOUR RACE SQUAD</div><div class="team-slots" id="teamSlots"></div><div class="rowline"><span class="muted">Lineup value</span><b id="lineupValue">0 CR</b></div><div style="display:flex;gap:10px;margin-top:15px;flex-wrap:wrap"><button class="primary" onclick="saveTeam()">SAVE TEAM</button><button class="secondary" onclick="sellTeam()">SELL COMPLETE TEAM (+25% BONUS)</button></div></div><div class="section-head"><div><h2>Available cards</h2><p>Select a card to fill the next matching slot.</p></div></div><div id="teamCards" class="cards"></div><div class="section-head"><div><h2>Saved teams</h2><p>Sell a full lineup as one collection.</p></div></div><div id="savedTeams"></div><div class="section-head"><div><h2>Car development</h2><p>Choose components, invest credits and improve your package.</p></div><b id="packageRating">PACKAGE · 100</b></div><div class="panel"><div id="upgradeGrid" class="upgrade-grid"></div><div class="rowline"><span class="muted">Reliability status</span><b id="reliabilityStatus">READY</b></div><div class="rowline"><span class="muted">Estimated component failure risk per race</span><b id="failureRisk">—</b></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="primary" onclick="runRaceSimulation()">SIMULATE RACE WEEKEND</button><button class="secondary" onclick="repairPackage()">SERVICE PACKAGE</button></div><div id="raceReport" class="note">Game-only reliability probabilities.</div></div></section>
 <p class="note">Grid Gacha is an unofficial fan-made collectible game and is not affiliated with, endorsed by, or sponsored by Formula 1, the FIA or any racing team. Names and historical facts are used for identification. Images may be sourced from Wikimedia Commons; check each file's licence before reuse. Historical data: Jolpica-F1 (Ergast-compatible API). Additional reference: Formula 1 official website and FIA historical records. Images: Wikimedia Commons, with file-level credits. Progress saves in this browser. Optional cloud accounts require the Supabase setup described in SUPABASE_SETUP.md.</p>
 </main><div id="pullModal" class="account-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pullTitle">
   <div class="account-box" style="width:min(850px,100%);text-align:center">
@@ -98,6 +98,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 </div>
 <div id="historyModal" class="account-modal hidden" role="dialog" aria-modal="true"><div class="account-box" style="width:min(900px,100%);max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><div class="eyebrow">F1 ARCHIVE</div><button class="quiet" onclick="closeHistory()">CLOSE ✕</button></div><h2 id="historyTitle">Historical results</h2><div id="historyBody"></div></div></div><div id="toast" class="toast hidden"></div>
 <script>
+const $=id=>document.getElementById(id);
 const DB=[
 {id:'d1',name:'Michael Schumacher',type:'Driver',era:'1990s–2000s',team:'Ferrari',rarity:'UR',value:1600,number:'7',img:'https://commons.wikimedia.org/wiki/Special:FilePath/Michael_Schumacher_2005_USGP.jpg'},
 {id:'d2',name:'Lewis Hamilton',type:'Driver',era:'2000s–2020s',team:'Mercedes / Ferrari',rarity:'UR',value:1500,number:'44',img:'https://commons.wikimedia.org/wiki/Special:FilePath/Lewis_Hamilton_2016_Malaysia_2.jpg'},
@@ -262,6 +263,28 @@ document.getElementById('databaseSearch').addEventListener('input',e=>{databaseQ
 document.querySelectorAll('#databaseFilters button').forEach(b=>b.onclick=()=>{databaseFilter=b.dataset.dbfilter;databaseLimit=60;document.querySelectorAll('#databaseFilters button').forEach(x=>x.classList.toggle('active',x===b));renderDatabase();});
 
 let state=JSON.parse(localStorage.getItem('gridGachaSave')||'null')||{credits:2500,owned:[],teams:[],lineup:{team:null,driver1:null,driver2:null,car:null}};
+state.owned=Array.isArray(state.owned)?state.owned:[];
+state.teams=Array.isArray(state.teams)?state.teams:[];
+state.lineup=state.lineup||{team:null,driver1:null,driver2:null,car:null};
+const PARTS=[
+{name:'Internal Combustion Engine',key:'ice',group:'Power Unit',gain:5,cost:650,wear:7},
+{name:'Turbocharger',key:'turbo',group:'Power Unit',gain:4,cost:550,wear:6},
+{name:'MGU-K',key:'mguk',group:'Energy Recovery',gain:4,cost:600,wear:5},
+{name:'Energy Store / Battery',key:'battery',group:'Energy Recovery',gain:4,cost:600,wear:4},
+{name:'Control Electronics',key:'electronics',group:'Energy Recovery',gain:3,cost:450,wear:3},
+{name:'ERS Deployment',key:'ers',group:'Energy Recovery',gain:5,cost:700,wear:5},
+{name:'Chassis',key:'chassis',group:'Vehicle Dynamics',gain:4,cost:600,wear:3},
+{name:'Aerodynamics Package',key:'aero',group:'Aerodynamics',gain:5,cost:700,wear:3},
+{name:'Front Wing',key:'frontWing',group:'Aerodynamics',gain:4,cost:550,wear:4},
+{name:'Rear Wing',key:'rearWing',group:'Aerodynamics',gain:4,cost:550,wear:4},
+{name:'Floor & Diffuser',key:'floor',group:'Aerodynamics',gain:5,cost:700,wear:4},
+{name:'Suspension',key:'suspension',group:'Mechanical',gain:3,cost:500,wear:3},
+{name:'Gearbox',key:'gearbox',group:'Mechanical',gain:4,cost:600,wear:5},
+{name:'Cooling System',key:'cooling',group:'Mechanical',gain:3,cost:450,wear:3}
+];
+state.package=state.package||{};
+for(const p of PARTS)state.package[p.key]=Object.assign({level:1,condition:100,failures:0},state.package[p.key]||{});
+
 let supabaseClient=null, currentUser=null, cloudReady=false, cloudTimer=null;
 const SUPABASE_CONFIG=window.GRID_GACHA_CONFIG||{};
 async function initAccounts(){
@@ -322,7 +345,7 @@ async function cloudSave(){
   },500);
 }
 
-const $=id=>document.getElementById(id);const save=()=>{localStorage.setItem('gridGachaSave',JSON.stringify(state));render();cloudSave()};
+const save=()=>{localStorage.setItem('gridGachaSave',JSON.stringify(state));render();cloudSave()};
 function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2200)}
 function showView(v){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
@@ -335,6 +358,7 @@ document.addEventListener('click',event=>{
   else if(action==='sell-saved')sellSaved(button.dataset.teamId);
   else if(action==='race-results')showRaceResults(button.dataset.season,button.dataset.round);
   else if(action==='season-standings')showSeasonStandings(button.dataset.season);
+  else if(action==='upgrade-part')upgradePart(button.dataset.part);
 });
 function choose(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function openPack(kind){let cost={starter:500,premium:1000,legend:2000}[kind];if(state.credits<cost)return toast('Not enough credits. Sell cards to earn more.');state.credits-=cost;let pulls=[];for(let i=0;i<3;i++){let pool=DB.filter(c=>kind==='legend'?['UR','SSR'].includes(c.rarity):kind==='premium'?c.rarity!=='R':true);let card=choose(pool);let copy={...card,uid:crypto.randomUUID()};state.owned.unshift(copy);pulls.push(copy)}save();$('pullCards').innerHTML=pulls.map(c=>cardHTML(c,'reveal')).join('');$('pullModal').classList.remove('hidden');hydrateCommonsImages();}
@@ -368,7 +392,15 @@ function render(){
   $('teamSlots').innerHTML=[['team','CONSTRUCTOR'],['driver1','DRIVER 1'],['driver2','DRIVER 2'],['car','CAR']].map(([k,label])=>{let c=state.owned.find(x=>x.uid===state.lineup[k]);return '<div class="slot">'+label+'<strong>'+(c?c.name:'EMPTY')+'</strong></div>';}).join('');
   $('lineupValue').textContent=lineupCards().reduce((s,x)=>s+(x.c?.value||0),0)+' CR';
   $('savedTeams').innerHTML=state.teams.map(t=>'<div class="panel" style="margin-bottom:10px"><b>'+t.cards.map(c=>c.name).join(' · ')+'</b><div class="rowline"><span class="muted">Complete team value: '+t.value+' CR</span><button class="secondary" data-action="sell-saved" data-team-id="'+t.id+'">SELL TEAM</button></div></div>').join('')||'<div class="empty">No saved teams yet.</div>';
+  renderUpgradePackage();
 }
+
+function upgradePart(key){const p=PARTS.find(x=>x.key===key),x=state.package[key];if(!p||!x)return;const cost=p.cost*x.level;if(state.credits<cost)return toast('Not enough credits.');if(x.level>=10)return toast('Maximum level reached.');state.credits-=cost;x.level++;x.condition=Math.max(70,x.condition-2);save();toast(p.name+' upgraded.');}
+function repairPackage(){let cost=0;for(const p of PARTS)cost+=Math.ceil((100-state.package[p.key].condition)*2.2);if(!cost)return toast('Package already serviced.');if(state.credits<cost)return toast('Not enough credits.');state.credits-=cost;for(const p of PARTS)state.package[p.key].condition=100;save();toast('Package serviced.');}
+function packageMetrics(){let score=0,risk=0;for(const p of PARTS){const x=state.package[p.key];score+=x.level*p.gain+(x.condition-100)*.025;risk+=Math.max(.15,(100-x.condition)*.055+(x.level-1)*.11+p.wear*.12);}return{score:Math.round(score),risk:Math.min(35,risk/PARTS.length)};}
+function renderUpgradePackage(){if(!$('upgradeGrid'))return;$('upgradeGrid').innerHTML=PARTS.map(p=>{const x=state.package[p.key],cost=p.cost*x.level;return '<article class="upgrade-part"><div class="eyebrow">'+p.group+'</div><h3>'+p.name+'</h3><div class="part-stats"><span>LEVEL '+x.level+'/10</span><span>'+Math.round(x.condition)+'% CONDITION</span></div><div class="part-bar"><span style="width:'+Math.max(0,Math.min(100,x.condition))+'%"></span></div><p>Performance +'+(x.level*p.gain)+' · Failure exposure '+Math.max(.15,(100-x.condition)*.055+(x.level-1)*.11+p.wear*.12).toFixed(1)+'%</p><button class="secondary" data-action="upgrade-part" data-part="'+p.key+'" '+(x.level>=10?'disabled':'')+'>UPGRADE · '+cost.toLocaleString()+' CR</button></article>';}).join('');const m=packageMetrics();$('packageRating').textContent='PACKAGE · '+(100+m.score);$('failureRisk').textContent=m.risk.toFixed(1)+'% / race';$('reliabilityStatus').textContent=m.risk<3?'EXCELLENT':m.risk<7?'STABLE':m.risk<13?'WATCH CONDITION':'HIGH RISK';}
+function runRaceSimulation(){const m=packageMetrics(),failed=Math.random()*100<m.risk,report=[];for(const p of PARTS){const x=state.package[p.key];x.condition=Math.max(0,x.condition-p.wear*(.65+Math.random()*.7));}if(failed){const p=PARTS[Math.floor(Math.random()*PARTS.length)],x=state.package[p.key];x.failures++;x.condition=Math.max(0,x.condition-25);report.push('COMPONENT FAILURE: '+p.name+'. Service it before the next race.');}else report.push('FINISH: no component failure this weekend.');report.push('Package score '+m.score+' · pre-race failure risk '+m.risk.toFixed(1)+'%.');$('raceReport').textContent=report.join(' ');save();}
+
 const commonsCache=new Map(),commonsPending=new Map();
 async function findCommonsImage(query){
   if(commonsCache.has(query))return commonsCache.get(query);
