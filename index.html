@@ -96,6 +96,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 <section id="shop" class="hidden">
 <div class="section-head"><div><h2>Garage & personnel market</h2><p>Choose the exact item you want. No random result when you buy from the market.</p></div><b id="carMarketCount">DIRECT PURCHASES · HISTORICAL CARS LOADING</b></div>
 <div id="driverMarketTicker" class="driver-market-ticker"><div><b>DRIVER MARKET</b><span>Driver values reflect current championship form, then move after each Grand Prix using finishing position, grid position, points and retirements.</span></div><strong id="driverMarketStatus">CHECKING LATEST GRAND PRIX…</strong><small>POLEBOUND estimates · Grand Prix results</small></div>
+<div id="assetMarketTicker" class="driver-market-ticker"><div><b>TEAM · PRINCIPAL · CAR MARKET</b><span>Values update after each Grand Prix using live constructor standings and race results. Historic collector-car values use estimated reference prices, not live auction feeds.</span></div><strong id="assetMarketStatus">CHECKING LIVE PADDOCK MARKET…</strong><small>POLEBOUND estimates · Jolpica F1 standings and race results</small></div>
 <div class="shelf-tools"><input id="shopSearch" type="search" placeholder="Search drivers, cars, teams, principals…" aria-label="Search the market"><select id="shopYear" class="secondary" style="padding:10px"><option value="all">All years · all cards</option></select><select id="shopTeam" class="secondary" style="padding:10px"><option value="all">All teams · all cards</option></select><select id="shopTier" class="secondary" style="padding:10px"><option value="all">All rarities</option><option>Common</option><option>Uncommon</option><option>Rare</option><option>Epic</option><option>Legendary</option><option>Mythic</option></select><select id="shopStatus" class="secondary" style="padding:10px"><option value="all">Bought & not bought</option><option value="not-owned">Not bought</option><option value="owned">Already bought</option></select><select id="shopSort" class="secondary" style="padding:10px"><option value="featured">Featured</option><option value="newest">Year: newest first</option><option value="oldest">Year: oldest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Overall rating</option></select></div>
 <div class="tabs" id="shopFilters"><button class="active" data-shopfilter="all">All</button><button data-shopfilter="Team">Teams</button><button data-shopfilter="Car">Cars</button><button data-shopfilter="Driver">Drivers</button><button data-shopfilter="Principal">Team principals</button><button data-shopfilter="Overall">Overall cards</button></div>
 <div id="shopGrid" class="cards"></div><div style="display:flex;justify-content:center;margin:18px 0"><button id="shopMore" class="secondary hidden" type="button">SHOW MORE ITEMS</button></div>
@@ -540,7 +541,7 @@ for(const p of PARTS)state.package[p.key]=Object.assign({level:1,condition:100,f
 const localSaveStatus='This game saves automatically in this browser.';
 function openAccount(){toast('Your progress is saved locally in this browser.');}
 function closeAccount(){}
-function resetLocalSave(){if(!confirm('RESET POLEBOUND SAVE? This permanently deletes your collection, credits, saved teams, upgrades and daily progress in this browser. Your historical database cache will remain.'))return;localStorage.removeItem('gridGachaSave');localStorage.removeItem('poleboundDriverMarketUSD');location.reload();}
+function resetLocalSave(){if(!confirm('RESET POLEBOUND SAVE? This permanently deletes your collection, credits, saved teams, upgrades and daily progress in this browser. Your historical database cache will remain.'))return;localStorage.removeItem('gridGachaSave');localStorage.removeItem('poleboundDriverMarketUSD');localStorage.removeItem('poleboundAssetMarketUSD');location.reload();}
 const save=()=>{try{localStorage.setItem('gridGachaSave',JSON.stringify(state));}catch(e){console.error('Local save failed',e);toast('Save storage is full.');}render()};
 function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2200)}
 function showView(v){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render()}
@@ -761,6 +762,119 @@ function applyDriverMarketPrices(market){
  const apply=card=>{if(!card||card.type!=='Driver')return;const key=normalizeDriverName(card.name),entry=market.prices?.[key];if(!entry)return;const base=Number(entry.price)||card.value,multiplier=Math.max(1,Number(card.upgradeValueMultiplier)||1);card.value=Math.round(base*multiplier);card.marketBaseValue=base;card.marketChange=Number(entry.change)||0;card.marketPosition=Number(entry.position)||null;};
  DB.forEach(apply);state.owned.forEach(apply);state.teams.forEach(t=>{(t.cards||[]).forEach(apply);t.value=(t.cards||[]).reduce((sum,c)=>sum+(Number(c.value)||0),0);});renderShop();try{localStorage.setItem('gridGachaSave',JSON.stringify(state));}catch(e){}
 }
+function normalizeAssetName(name){return normalizeDriverName(name).replace(/\b(formula one|f1|racing|team|grand prix)\b/g,'').replace(/\s+/g,' ').trim();}
+function assetTeamKey(card){
+ const raw=[card?.name,card?.team,Array.isArray(card?.teams)?card.teams.join(' '):''].join(' ');
+ const x=normalizeAssetName(raw);
+ const aliases=[
+  ['racing bulls','racing bulls'],['alphatauri','racing bulls'],['toro rosso','racing bulls'],
+  ['red bull','red bull'],['aston martin','aston martin'],['force india','force india'],
+  ['racing point','racing point'],['alfa romeo','sauber'],['sauber','sauber'],
+  ['bmw sauber','sauber'],['audi','audi'],['mercedes','mercedes'],['mclaren','mclaren'],
+  ['williams','williams'],['ferrari','ferrari'],['renault','renault'],['alpine','alpine'],
+  ['lotus','lotus'],['brabham','brabham'],['tyrrell','tyrrell'],['benetton','benetton'],
+  ['jordan','jordan'],['minardi','minardi'],['brawn','brawn'],['jaguar','jaguar'],
+  ['toyota','toyota'],['honda','honda'],['haas','haas'],['cadillac','cadillac'],
+  ['ligier','ligier'],['arrows','arrows'],['march','march'],['stewart','stewart']
+ ];
+ const found=aliases.find(([needle])=>x.includes(needle));return found?found[1]:'';
+}
+function assetBaseValue(card){const raw=Number(card?.marketBaseValue)||usdCardValue(card);return Math.max(100000,raw);}
+async function refreshAssetMarket(){
+ const status=$('assetMarketStatus');if(status)status.textContent='CHECKING LIVE PADDOCK MARKET…';
+ let market={lastRaceKey:'',prices:{},lastRaceName:'',lastUpdated:''};
+ try{market=Object.assign(market,JSON.parse(localStorage.getItem('poleboundAssetMarketUSD')||'{}'));}catch(e){}
+ try{
+  const [standingsResponse,raceResponse]=await Promise.all([
+   fetch('https://api.jolpi.ca/ergast/f1/current/constructorStandings/?format=json',{cache:'no-store'}),
+   fetch('https://api.jolpi.ca/ergast/f1/current/last/results/?format=json',{cache:'no-store'})
+  ]);
+  if(!standingsResponse.ok||!raceResponse.ok)throw new Error('Live constructor feed unavailable');
+  const standingsPayload=await standingsResponse.json(),racePayload=await raceResponse.json();
+  const standings=standingsPayload?.MRData?.StandingsTable?.StandingsLists?.[0]?.ConstructorStandings||[];
+  const race=racePayload?.MRData?.RaceTable?.Races?.[0],results=race?.Results||[];
+  if(!race||!results.length||!standings.length)throw new Error('No completed constructor data found');
+  const rankByTeam={};
+  standings.forEach((entry,index)=>{
+   const key=assetTeamKey({name:entry.Constructor?.name});
+   if(key)rankByTeam[key]={rank:Number(entry.position)||index+1,points:Number(entry.points)||0,wins:Number(entry.wins)||0};
+  });
+  const raceByTeam={};
+  results.forEach(result=>{
+   const key=assetTeamKey({name:result.Constructor?.name});if(!key)return;
+   const finish=Number(result.position),grid=Number(result.grid),points=Number(result.points)||0;
+   const statusText=String(result.status||'').toLowerCase(),dnf=statusText!=='finished'&&!/^\d+ lap/.test(statusText);
+   const row=raceByTeam[key]||{best:99,points:0,dnfs:0,gridGain:0,starts:0};
+   if(Number.isFinite(finish)&&finish>0)row.best=Math.min(row.best,finish);
+   row.points+=points;if(dnf)row.dnfs++;if(Number.isFinite(grid)&&grid>0&&Number.isFinite(finish)&&finish>0)row.gridGain+=grid-finish;row.starts++;
+   raceByTeam[key]=row;
+  });
+  const raceKey=String(race.season)+'-'+String(race.round),raceName=(race.raceName||'Grand Prix')+' '+race.season;
+  const next={...market.prices};
+  const cards=[...DB,...state.owned,...state.teams.flatMap(t=>t.cards||[])].filter(c=>['Team','Principal','Car'].includes(c?.type));
+  const seen=new Set();
+  for(const card of cards){
+   const key=card.type+':'+String(card.id||card.name)+':'+String(card.uid||'');
+   if(seen.has(key))continue;seen.add(key);
+   const teamKey=assetTeamKey(card);if(!teamKey)continue;
+   const standing=rankByTeam[teamKey],raceInfo=raceByTeam[teamKey];
+   if(!standing&&!raceInfo)continue;
+   const id=card.type+'|'+normalizeAssetName(card.name)+'|'+(card.type==='Car'?String(card.year||card.years?.[0]||'historic'):'');
+   const base=assetBaseValue(card),existing=next[id]||{},previous=Number(existing.price)||base;
+   let target=base,move=0;
+   if(card.type==='Team'&&standing){
+    const rankFactor=standing.rank===1?1.22:standing.rank<=3?1.12:standing.rank<=5?1.04:standing.rank<=8?.96:.88;
+    target=base*rankFactor;
+    if(raceInfo)move+=(raceInfo.points/50)*.012+raceInfo.gridGain*.0025-raceInfo.dnfs*.012;
+   }else if(card.type==='Principal'&&standing){
+    const rankFactor=standing.rank===1?1.15:standing.rank<=3?1.08:standing.rank<=5?1.02:standing.rank<=8?.97:.92;
+    target=base*rankFactor;
+    if(raceInfo)move+=(raceInfo.points/60)*.008+raceInfo.gridGain*.0015-raceInfo.dnfs*.008;
+   }else if(card.type==='Car'){
+    const year=Number(card.year)||Number((Array.isArray(card.years)?card.years[0]:card.years)||0)||0;
+    if(year>=Number(race.season)-1&&year<=Number(race.season)){
+     const rankFactor=standing?(standing.rank===1?1.16:standing.rank<=3?1.08:standing.rank<=5?1.02:.94):1;
+     target=base*rankFactor;if(raceInfo)move+=(raceInfo.points/70)*.008+raceInfo.gridGain*.0015-raceInfo.dnfs*.006;
+    }else{
+     // Classic chassis receive a small collector-index drift from the live F1 market, not fabricated auction quotes.
+     const avgRank=standings.reduce((sum,x)=>sum+(Number(x.position)||11),0)/standings.length;
+     target=base*(1+Math.max(-.025,Math.min(.025,(6-avgRank)*.002)));
+    }
+   }
+   if(market.lastRaceKey!==raceKey){
+    const correction=(target-previous)*.10;
+    const boundedMove=Math.max(-.045,Math.min(.045,move));
+    const change=Math.round(correction+previous*boundedMove);
+    next[id]={base,price:Math.max(100000,previous+change),change,team:teamKey,position:standing?.rank||null,raceKey};
+   }else{
+    next[id]={...existing,base,team:teamKey,position:standing?.rank||existing.position||null};
+    if(!existing.price)next[id].price=base;
+   }
+  }
+  if(market.lastRaceKey!==raceKey){market.lastRaceKey=raceKey;market.lastRaceName=raceName;market.lastUpdated=new Date().toISOString();}
+  market.prices=next;market.source='Jolpica constructor standings and Grand Prix results';
+  localStorage.setItem('poleboundAssetMarketUSD',JSON.stringify(market));
+  applyAssetMarketPrices(market);
+  if(status)status.textContent='LIVE MARKET · '+(market.lastRaceName||raceName).toUpperCase();
+ }catch(error){
+  console.warn('Asset market refresh failed:',error);
+  applyAssetMarketPrices(market);
+  if(status)status.textContent=market.lastRaceName?'LAST UPDATE · '+market.lastRaceName.toUpperCase()+' · FEED OFFLINE':'LIVE FEED UNAVAILABLE · BASE VALUES SHOWN';
+ }
+}
+function applyAssetMarketPrices(market){
+ const apply=card=>{
+  if(!card||!['Team','Principal','Car'].includes(card.type))return;
+  const year=Number(card.year)||Number((Array.isArray(card.years)?card.years[0]:card.years)||0)||0;
+  const id=card.type+'|'+normalizeAssetName(card.name)+'|'+(card.type==='Car'?String(year||'historic'):'');
+  const entry=market.prices?.[id];if(!entry)return;
+  const base=Number(entry.price)||Number(card.value)||assetBaseValue(card),multiplier=Math.max(1,Number(card.upgradeValueMultiplier)||1);
+  card.value=Math.round(base*multiplier);card.marketBaseValue=base;card.marketChange=Number(entry.change)||0;card.marketPosition=Number(entry.position)||null;card.marketUpdated=market.lastUpdated||'';
+ };
+ DB.forEach(apply);state.owned.forEach(apply);state.teams.forEach(t=>{(t.cards||[]).forEach(apply);t.value=(t.cards||[]).reduce((sum,c)=>sum+(Number(c.value)||0),0);});
+ renderShop();try{localStorage.setItem('gridGachaSave',JSON.stringify(state));}catch(e){}
+}
+
 function buyMarketItem(id){
   const c=DB.find(x=>x.id===id);if(!c)return toast('That market item is unavailable.');
   const price=marketPrice(c);if(state.credits<price)return toast('Not enough credits for '+c.name+'.');
@@ -1003,6 +1117,6 @@ const imageObserver=new IntersectionObserver(entries=>{
 const baseRender=render;
 render=function(){try{baseRender();hydrateCommonsImages();}catch(error){console.error('POLEBOUND render error:',error);toast('A display error occurred. Refresh the page.');}};
 try{render();}catch(error){console.error('POLEBOUND startup error:',error);}
-loadHistoricalDatabase().then(()=>refreshDriverMarket());
+loadHistoricalDatabase().then(()=>Promise.all([refreshDriverMarket(),refreshAssetMarket()]));
 loadF1DBTechnicalArchive();
 </script></body></html>
