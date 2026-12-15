@@ -574,6 +574,7 @@ document.addEventListener('click',event=>{
   const selectScout=event.target.closest('[data-scout-select]');
   if(selectScout){event.preventDefault();toggleScoutCard(Number(selectScout.dataset.scoutSelect));return;}
   if(event.target.closest('#scoutBuy')){event.preventDefault();buyScoutCards();return;}
+  if(event.target.closest('#scoutCancel')){event.preventDefault();cancelScoutMarket();return;}
   const boxButton=event.target.closest('[data-box-type]');
   if(boxButton){event.preventDefault();openSelectionBox(boxButton.dataset.boxType);return;}
   const button=event.target.closest('[data-action]');
@@ -660,6 +661,7 @@ function toggleScoutCard(index){
  if(!item.selected&&selected>=scoutOffer.quantity)return toast('You can select only '+scoutOffer.quantity+' card(s) for this offer.');
  item.selected=!item.selected;renderScoutMarket();
 }
+function cancelScoutMarket(){if(!scoutOffer)return;if(!confirm('Cancel this Scout Market shortlist? Revealed clues and peek fees will not be refunded.'))return;scoutOffer=null;renderScoutMarket();toast('Scout Market shortlist cancelled.');}
 function buyScoutCards(){
  if(!scoutOffer)return;
  const chosen=scoutOffer.items.filter(x=>x.selected);
@@ -686,7 +688,7 @@ function renderScoutMarket(){
   const fee=SCOUT_BASE_FEES[scoutOffer.type];
   const exhausted=item.revealed.length>=item.clues.length;
   return '<article class="scout-card '+(item.selected?'selected':'')+'"><div class="eyebrow">OPTION '+(i+1)+'</div><div class="mystery">???</div><div class="scout-price"><span>PRICE</span><strong>'+formatUSD(item.price)+'</strong></div><div class="scout-clues">'+(clues||'<span class="muted">Identity hidden. Peek to reveal a random fact.</span>')+'</div><div class="muted" style="font-size:11px">'+item.revealed.length+'/'+item.clues.length+' facts revealed</div><div class="scout-actions"><button class="secondary" data-scout-peek="'+i+'" '+(exhausted?'disabled':'')+'>PEEK · '+formatUSD(fee)+'</button><button class="'+(item.selected?'primary':'secondary')+'" data-scout-select="'+i+'">'+(item.selected?'SELECTED ✓':'SELECT CARD')+'</button></div></article>';
- }).join('')+'</div><div class="scout-buybar"><span><b>'+count+'/'+scoutOffer.quantity+' selected</b> · '+scoutOffer.quantity+' card(s) required</span><button class="primary" id="scoutBuy" '+(count!==scoutOffer.quantity?'disabled':'')+'>BUY SELECTED CARDS</button></div>';
+ }).join('')+'</div><div class="scout-buybar"><span><b>'+count+'/'+scoutOffer.quantity+' selected</b> · '+scoutOffer.quantity+' card(s) required</span><button class="primary" id="scoutBuy" '+(count!==scoutOffer.quantity?'disabled':'')+'>BUY SELECTED CARDS</button><button class="secondary" id="scoutCancel">CANCEL</button></div>';
 }
 function openSelectionBox(type){
   const prices={Driver:20000000,Car:3000000,Team:150000000,Principal:5000000,Overall:10000000};
