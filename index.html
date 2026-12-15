@@ -318,6 +318,8 @@ let state;try{state=JSON.parse(localStorage.getItem('gridGachaSave')||'null')}ca
 state.owned=Array.isArray(state.owned)?state.owned:[];
 state.teams=Array.isArray(state.teams)?state.teams:[];
 state.lineup=Object.assign({team:null,driver1:null,driver2:null,car:null,principal:null},state.lineup||{});
+function reconcilePackagedCards(){const packaged=new Set(state.teams.flatMap(t=>(Array.isArray(t.cards)?t.cards:[]).map(c=>c&&c.uid).filter(Boolean)));if(packaged.size){state.owned=state.owned.filter(c=>!packaged.has(c.uid));for(const key of Object.keys(state.lineup))if(packaged.has(state.lineup[key]))state.lineup[key]=null;}}
+reconcilePackagedCards();
 const PARTS=[
 {name:'Internal Combustion Engine',key:'ice',group:'Power Unit',gain:5,cost:650,wear:7},
 {name:'Turbocharger',key:'turbo',group:'Power Unit',gain:4,cost:550,wear:6},
@@ -460,7 +462,7 @@ let filter='all',shelfQuery='';$('shelfSearch').addEventListener('input',e=>{she
 function selectForTeam(uid){let c=state.owned.find(x=>x.uid===uid);if(!c)return;let key={Team:'team',Driver:!state.lineup.driver1?'driver1':'driver2',Car:'car',Principal:'principal'}[c.type];if(!key)return;if(c.type==='Driver'&&state.lineup.driver1&&state.lineup.driver2)return toast('Both driver slots are full.');if(c.type!=='Driver'&&state.lineup[key])return toast('That slot is already full.');state.lineup[key]=uid;save();toast(c.name+' added to lineup.')}
 function clearTeam(){state.lineup={team:null,driver1:null,driver2:null,car:null,principal:null};save()}
 function lineupCards(){return Object.entries(state.lineup).map(([k,uid])=>({k,c:state.owned.find(x=>x.uid===uid)}))}
-function saveTeam(){let entries=lineupCards();if(entries.some(x=>!x.c))return toast('Fill all four slots first.');const cards=entries.map(x=>x.c),ids=cards.map(c=>c.uid),value=cards.reduce((s,c)=>s+c.value,0);state.teams.push({id:crypto.randomUUID(),cards,value});state.owned=state.owned.filter(c=>!ids.includes(c.uid));state.lineup={team:null,driver1:null,driver2:null,car:null,principal:null};save();toast('Team package created. Its cards have moved out of your collection.')}
+function saveTeam(){let entries=lineupCards();if(entries.some(x=>!x.c))return toast('Fill all four slots first.');const cards=entries.map(x=>x.c),ids=cards.map(c=>c.uid),value=cards.reduce((s,c)=>s+c.value,0);state.teams.push({id:crypto.randomUUID(),cards:cards.map(c=>({...c})),value});state.owned=state.owned.filter(c=>!ids.includes(c.uid));reconcilePackagedCards();state.lineup={team:null,driver1:null,driver2:null,car:null,principal:null};save();toast('Team package created. Its cards have moved out of your collection.')}
 function sellTeam(){let entries=lineupCards();if(entries.some(x=>!x.c))return toast('Fill all four slots first.');let value=Math.round(entries.reduce((s,x)=>s+x.c.value,0)*1.25*.55);if(!confirm('Sell the complete team for '+value+' credits? The four cards will be removed.'))return;let ids=entries.map(x=>x.c.uid);state.owned=state.owned.filter(c=>!ids.includes(c.uid));state.credits+=value;state.lineup={team:null,driver1:null,driver2:null,car:null,principal:null};save();toast('Complete team sold.')}
 function sellSaved(id){let i=state.teams.findIndex(t=>t.id===id);if(i<0)return;let t=state.teams[i],v=Math.round(t.value*1.25*.55);if(!confirm('Sell saved team for '+v+' credits?'))return;state.credits+=v;state.teams.splice(i,1);save()}
 function render(){
