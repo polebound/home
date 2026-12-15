@@ -571,6 +571,7 @@ document.addEventListener('click',event=>{
   else if(action==='buy-item')buyMarketItem(button.dataset.id);
   else if(action==='sell-card')sellCard(button.dataset.uid);
   else if(action==='add-team')selectForTeam(button.dataset.uid);
+  else if(action==='remove-lineup')removeFromLineup(button.dataset.slot);
   else if(action==='sell-saved')sellSaved(button.dataset.teamId);
   else if(action==='unsave-team')unsaveTeam(button.dataset.teamId);
   else if(action==='race-results')showRaceResults(button.dataset.season,button.dataset.round);
@@ -953,7 +954,7 @@ $('shopMore').addEventListener('click',()=>{shopLimit+=60;renderShop();});
 document.querySelectorAll('#shopFilters button').forEach(b=>b.onclick=()=>{shopFilter=b.dataset.shopfilter;if(shopFilter!=='Car'){shopYear='all';shopTeam='all';$('shopYear').value='all';$('shopTeam').value='all';}shopLimit=60;document.querySelectorAll('#shopFilters button').forEach(x=>x.classList.toggle('active',x===b));renderShop();});
 let filter='all',shelfQuery='',shelfTier='all';
 $('shelfTier').addEventListener('change',e=>{shelfTier=e.target.value;render();});$('shelfSearch').addEventListener('input',e=>{shelfQuery=e.target.value.toLowerCase();render()});document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('active',x===b));render()});
-function selectForTeam(uid){let c=state.owned.find(x=>x.uid===uid);if(!c)return;let key={Team:'team',Driver:!state.lineup.driver1?'driver1':'driver2',Car:'car',Principal:'principal'}[c.type];if(!key)return;if(c.type==='Driver'&&state.lineup.driver1&&state.lineup.driver2)return toast('Both driver slots are full.');if(c.type!=='Driver'&&state.lineup[key])return toast('That slot is already full.');state.lineup[key]=uid;save();toast(c.name+' added to lineup.')}
+function selectForTeam(uid){let c=state.owned.find(x=>x.uid===uid);if(!c)return;let key={Team:'team',Driver:!state.lineup.driver1?'driver1':'driver2',Car:'car',Principal:'principal'}[c.type];if(!key)return;if(Object.values(state.lineup).includes(uid))return toast('That exact card is already in your lineup.');if(c.type==='Driver'&&state.lineup.driver1&&state.lineup.driver2)return toast('Both driver slots are full.');if(c.type!=='Driver'&&state.lineup[key])return toast('That slot is already full.');state.lineup[key]=uid;save();toast(c.name+' added to lineup.')}
 function clearTeam(){state.lineup={team:null,driver1:null,driver2:null,car:null,principal:null};save()}
 function lineupCards(){return Object.entries(state.lineup).map(([k,uid])=>({k,c:state.owned.find(x=>x.uid===uid)}))}
 function currentCardMarketValue(card){if(card&&card.type==='Car')refreshCarCardValue(card);return Math.max(0,Number(card&&card.value)||0);}
@@ -971,8 +972,9 @@ function render(){
   $('collectionCount').textContent=state.owned.length+' cards';
   $('recentCards').innerHTML=state.owned.length?state.owned.slice(0,3).map(c=>cardHTML(c,'recent')).join(''):'<div class="empty">Your next legend is waiting.</div>';
   $('shelf').innerHTML=state.owned.filter(c=>(filter==='all'||c.type===filter)&&(shelfTier==='all'||getTier(c)===shelfTier)&&(!shelfQuery||(c.name+' '+c.team+' '+c.era).toLowerCase().includes(shelfQuery))).map(c=>cardHTML(c)).join('')||'<div class="empty">No cards in this category.</div>';
-  $('teamCards').innerHTML=state.owned.map(c=>cardHTML(c,'team')).join('')||'<div class="empty">Collect cards to build your lineup.</div>';
-  $('teamSlots').innerHTML=[['team','CONSTRUCTOR'],['driver1','DRIVER 1'],['driver2','DRIVER 2'],['car','CAR'],['principal','TEAM PRINCIPAL']].map(([k,label])=>{let c=state.owned.find(x=>x.uid===state.lineup[k]);return '<div class="slot">'+label+'<strong>'+(c?c.name:'EMPTY')+'</strong></div>';}).join('');
+  const assignedCards=new Set(Object.values(state.lineup).filter(Boolean));
+  $('teamCards').innerHTML=state.owned.filter(c=>!assignedCards.has(c.uid)).map(c=>cardHTML(c,'team')).join('')||'<div class="empty">All available cards are currently in your lineup. Remove one from a slot to make it available again.</div>';
+  $('teamSlots').innerHTML=[['team','CONSTRUCTOR'],['driver1','DRIVER 1'],['driver2','DRIVER 2'],['car','CAR'],['principal','TEAM PRINCIPAL']].map(([k,label])=>{let c=state.owned.find(x=>x.uid===state.lineup[k]);return '<div class="slot">'+label+'<strong>'+(c?String(c.name):'EMPTY')+'</strong>'+(c?'<button class="secondary" style="margin-top:8px;padding:5px 9px;font-size:10px" data-action="remove-lineup" data-slot="'+k+'">REMOVE CARD</button>':'')+'</div>';}).join('');
   $('lineupValue').textContent=formatUSD(lineupCards().reduce((s,x)=>s+(x.c?.value||0),0));
   $('savedTeams').innerHTML=state.teams.map(t=>'<div class="panel" style="margin-bottom:10px"><b>'+t.cards.map(c=>c.name).join(' · ')+'</b><div class="rowline"><span class="muted">Team market value: '+formatUSD(savedTeamMarketValue(t))+' · Team sale value (120%): '+formatUSD(savedTeamMarketValue(t)*1.2)+'</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" data-action="unsave-team" data-team-id="'+t.id+'">UNSAVE TEAM</button><button class="secondary" data-action="sell-saved" data-team-id="'+t.id+'">SELL TEAM</button></div></div></div>').join('')||'<div class="empty">No saved teams yet.</div>';
   renderUpgradePackage();renderEngineUpgrade();renderPersonnelUpgrades('Driver','driverUpgradeList');renderPersonnelUpgrades('Principal','principalUpgradeList');renderDaily();
