@@ -286,7 +286,7 @@ function closeAccount(){}
 const save=()=>{try{localStorage.setItem('gridGachaSave',JSON.stringify(state));}catch(e){console.error('Local save failed',e);toast('Save storage is full.');}render()};
 function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2200)}
 function showView(v){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render()}
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+
 document.addEventListener('click',event=>{
   const navButton=event.target.closest('nav button[data-view]');
   if(navButton){event.preventDefault();showView(navButton.dataset.view);return;}
