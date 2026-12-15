@@ -235,48 +235,75 @@ const DB=[
 {"id":"principal-hist-47","name":"John Barnard","type":"Principal","era":"1980s–1990s","team":"Ferrari / McLaren technical leadership","rarity":"SR","value":650,"number":"TP"}
 ];
 const USD_DRIVER_EARNINGS={'Max Verstappen':72500000,'Lewis Hamilton':71500000,'Lando Norris':44500000,'Charles Leclerc':31500000,'George Russell':29500000,'Kimi Antonelli':29000000,'Fernando Alonso':24500000,'Oscar Piastri':17000000,'Pierre Gasly':12500000,'Lance Stroll':12000000,'Carlos Sainz':13000000,'Alex Albon':12000000,'Sergio Perez':8000000,'Nico Hulkenberg':7000000,'Esteban Ocon':7000000,'Isack Hadjar':5000000,'Valtteri Bottas':5000000,'Gabriel Bortoleto':2000000,'Oliver Bearman':1000000,'Liam Lawson':1000000,'Franco Colapinto':750000,'Arvid Lindblad':750000,'Michael Schumacher':250000000,'Ayrton Senna':250000000,'Sebastian Vettel':100000000,'Niki Lauda':150000000,'Romain Grosjean':2500000};
-function usdCardValue(c){
- const n=String(c?.name||''),x=n.toLowerCase(),t=c?.type,r=String(c?.rarity||'R').toUpperCase();
- if(t==='Driver')return USD_DRIVER_EARNINGS[n]||({UR:250000000,SSR:120000000,SR:45000000,R:12000000}[r]||12000000);
- if(t==='Team'){
-  // Current 2026 enterprise-value estimates; historic/non-grid constructors use separate legacy estimates.
-  const current=[
-   [/ferrari/,9500000000],[/mercedes/,9200000000],[/mclaren/,7600000000],[/red bull/,6600000000],
-   [/aston martin/,4750000000],[/audi|sauber/,3800000000],[/williams/,3500000000],
-   [/alpine|renault/,3400000000],[/racing bulls|alphatauri|toro rosso/,3300000000],
-   [/cadillac/,3000000000],[/haas/,2800000000]
-  ];
-  const match=current.find(([pattern])=>pattern.test(x));if(match)return match[1];
-  if(/brawn/.test(x))return 1200000000;
-  if(/lotus/.test(x))return 1000000000;
-  if(/jordan|benetton|tyrrell|brabham/.test(x))return 850000000;
-  if(/toyota|honda|force india|racing point/.test(x))return 700000000;
-  if(/minardi|caterham|hrt|hispania|super aguri|spyker/.test(x))return 300000000;
-  return ({UR:1200000000,SSR:850000000,SR:550000000,R:300000000}[r]||450000000);
- }
- if(t==='Car'){
-  if(x.includes('f2004'))return 15000000;if(x.includes('mp4/4'))return 12000000;if(x.includes('rb19'))return 25000000;if(x.includes('w11'))return 18000000;if(x.includes('sf-25'))return 20000000;if(x.includes('hrt'))return 2000000;
-  return ({UR:30000000,SSR:18000000,SR:8000000,R:2500000}[r]||5000000);
- }
- if(t==='Principal'){
-  if(x.includes('toto wolff'))return 180000000;
-  if(x.includes('jean todt'))return 150000000;
-  if(x.includes('ron dennis'))return 200000000;
-  if(x.includes('frank williams'))return 120000000;
-  if(x.includes('christian horner'))return 130000000;
-  if(x.includes('zak brown'))return 110000000;
-  if(x.includes('ross brawn'))return 100000000;
-  if(x.includes('andrea stella'))return 85000000;
-  if(x.includes('fred vasseur')||x.includes('frédéric vasseur'))return 75000000;
-  if(x.includes('colin chapman'))return 120000000;
-  if(x.includes('flavio briatore'))return 90000000;
-  return ({UR:100000000,SSR:75000000,SR:50000000,R:30000000}[r]||40000000);
- }
- if(t==='Overall')return 50000000;
- return Number(c?.value)||0;
+const HISTORIC_TEAM_VALUES={
+ ferrari:[180000000,650000000],mclaren:[140000000,520000000],williams:[110000000,420000000],
+ lotus:[85000000,360000000],brabham:[65000000,300000000],tyrrell:[55000000,250000000],
+ benetton:[90000000,330000000],jordan:[60000000,260000000],minardi:[25000000,110000000],
+ arrows:[35000000,150000000],ligier:[45000000,190000000],march:[40000000,170000000],
+ stewart:[100000000,330000000],jaguar:[130000000,400000000],toyota:[500000000,850000000],
+ honda:[350000000,700000000],'bmw sauber':[400000000,700000000],sauber:[180000000,450000000],
+ 'force india':[120000000,360000000],'racing point':[250000000,420000000],
+ brawn:[170000000,280000000],'super aguri':[30000000,100000000],spyker:[100000000,250000000],
+ caterham:[80000000,180000000],hrt:[50000000,120000000],hispania:[50000000,120000000],
+ 'toro rosso':[180000000,400000000],alphatauri:[350000000,650000000],renault:[500000000,900000000],
+ 'alpha tauri':[350000000,650000000]
+};
+function teamValuation(c){
+ const x=String(c?.name||'').toLowerCase();
+ const current=[
+  [/ferrari/,9500000000],[/mercedes/,9200000000],[/mclaren/,7600000000],[/red bull/,6600000000],
+  [/aston martin/,4750000000],[/audi/,3800000000],[/williams/,3500000000],
+  [/alpine/,3400000000],[/renault/,3400000000],[/racing bulls|alphatauri|toro rosso/,3300000000],
+  [/cadillac/,3000000000],[/haas/,2800000000]
+ ];
+ const now=current.find(([re])=>re.test(x));
+ if(now)return {value:now[1],historicalValue:Math.round(now[1]*.35),basis:'2026 team enterprise-value estimate'};
+ const keys=Object.keys(HISTORIC_TEAM_VALUES).sort((a,b)=>b.length-a.length),key=keys.find(k=>x.includes(k));
+ if(key){const [then,adjusted]=HISTORIC_TEAM_VALUES[key];return {value:adjusted,historicalValue:then,basis:'estimated peak-era value, inflation-adjusted to 2026'};}
+ const r=String(c?.rarity||'R').toUpperCase();
+ return {value:({UR:1200000000,SSR:850000000,SR:550000000,R:300000000}[r]||450000000),historicalValue:0,basis:'estimated historical constructor enterprise value'};
 }
+const HISTORIC_CAR_AUCTIONS={
+ 'w196':53000000,'f2001':18000000,'f2002':6500000,'f2003':15000000,'f2004':6000000,
+ 'mp4/25':6500000,'mp4-25':6500000,'mp4/8':4800000,'bgp 001':3800000,'bgp001':3800000
+};
+function carValuation(c){
+ const x=String(c?.name||'').toLowerCase(),r=String(c?.rarity||'R').toUpperCase();
+ for(const [key,value] of Object.entries(HISTORIC_CAR_AUCTIONS))if(x.includes(key))return {value,historicalValue:({w196:250000,f2001:3500000,f2002:3500000,f2003:3500000,f2004:3500000,'mp4/25':800000,'mp4-25':800000,'mp4/8':600000,'bgp 001':250000,bgp001:250000}[key]||500000),basis:'auction comparable; exact chassis provenance can change value'};
+ if(x.includes('rb19'))return {value:12000000,historicalValue:15000000,basis:'estimated modern championship-car collector value'};
+ if(x.includes('w11'))return {value:10000000,historicalValue:15000000,basis:'estimated modern championship-car collector value'};
+ if(x.includes('sf-25'))return {value:9000000,historicalValue:20000000,basis:'estimated modern F1 car collector value'};
+ if(x.includes('hrt'))return {value:750000,historicalValue:8000000,basis:'estimated non-front-running chassis value'};
+ const year=Number(c?.year)||Number((Array.isArray(c?.years)?c.years[0]:c?.years)||0)||Number(String(c?.era||'').match(/(?:19|20)\d{2}/)?.[0])||2000;
+ const ageFactor=year<1970?1.65:year<1980?1.35:year<1990?1.2:year<2000?1.1:year<2010?1:year<2020?.9:.75;
+ const base=({UR:12000000,SSR:7500000,SR:4200000,R:1800000}[r]||2500000);
+ const historicalBase=year<1970?1800000:year<1980?2500000:year<1990?3500000:year<2000?5000000:year<2010?8000000:year<2020?15000000:20000000;
+ return {value:Math.round(base*ageFactor),historicalValue:historicalBase,basis:'estimated model-level collector value; not a verified chassis auction'};
+}
+const PRINCIPAL_NET_WORTH={
+ 'toto wolff':1600000000,'ron dennis':700000000,'jean todt':100000000,'frank williams':200000000,
+ 'christian horner':52000000,'zak brown':120000000,'ross brawn':100000000,
+ 'andrea stella':5000000,'fred vasseur':30000000,'frédéric vasseur':30000000,
+ 'colin chapman':50000000,'flavio briatore':400000000,'stefano domenicali':100000000,
+ 'mattia binotto':20000000,'james vowles':10000000,'patrick head':100000000,
+ 'jackie stewart':100000000,'cesare fiorio':15000000,'norbert haug':20000000,
+ 'peter sauber':100000000,'martin whitmarsh':30000000
+};
+function usdCardValuation(c){
+ const n=String(c?.name||''),x=n.toLowerCase(),t=c?.type,r=String(c?.rarity||'R').toUpperCase();
+ if(t==='Driver'){const value=USD_DRIVER_EARNINGS[n]||({UR:250000000,SSR:120000000,SR:45000000,R:12000000}[r]||12000000);return {value,historicalValue:Math.round(value*.35),basis:'reported earnings/net-worth proxy or rarity estimate'};}
+ if(t==='Team')return teamValuation(c);
+ if(t==='Car')return carValuation(c);
+ if(t==='Principal'){
+  const value=PRINCIPAL_NET_WORTH[x]||({UR:100000000,SSR:75000000,SR:50000000,R:30000000}[r]||40000000);
+  return {value,historicalValue:Math.round(value*.35),basis:PRINCIPAL_NET_WORTH[x]?'reported net-worth estimate':'career-value estimate; public net-worth data unavailable'};
+ }
+ if(t==='Overall')return {value:50000000,historicalValue:0,basis:'game rating-card estimate'};
+ return {value:Number(c?.value)||0,historicalValue:0,basis:'catalogue value'};
+}
+function usdCardValue(c){return usdCardValuation(c).value;}
 function formatUSD(v){const n=Number(v)||0,a=Math.abs(n);if(a>=1e9)return '$'+(n/1e9).toLocaleString('en-US',{maximumFractionDigits:2})+'B';if(a>=1e6)return '$'+(n/1e6).toLocaleString('en-US',{maximumFractionDigits:2})+'M';if(a>=1e3)return '$'+(n/1e3).toLocaleString('en-US',{maximumFractionDigits:1})+'K';return '$'+Math.round(n).toLocaleString('en-US');}
-DB.forEach(c=>{if(['Driver','Car','Team','Principal','Overall'].includes(c.type))c.value=usdCardValue(c);});
+DB.forEach(c=>{if(['Driver','Car','Team','Principal','Overall'].includes(c.type)){const valuation=usdCardValuation(c);c.value=valuation.value;c.historicalValue=valuation.historicalValue;c.valuationBasis=valuation.basis;}});
 
 
 let databaseFilter='all',databaseQuery='',databaseLimit=60;
@@ -321,7 +348,7 @@ async function loadHistoricalDatabase(){
         if(DB.some(card=>card.type===type&&card.name.toLowerCase()===name.toLowerCase()))continue;
         const location=item.Circuit?.circuitName||item.Circuit?.Location?.country||item.Location?.country||item.nationality||'Formula 1';
         const era=type==='Driver'?(item.dateOfBirth||'F1 historical entrant'):type==='Team'?'F1 constructor':type==='Circuit'?'Grand Prix circuit':type==='Season'?'World Championship season':('Season '+item.season+' · Round '+item.round);
-        const hc={id:'hist-'+type.toLowerCase()+'-'+id,name,type,era,team:type==='Driver'?(item.nationality||location):type==='Season'?String(item.season):location,rarity:type==='Circuit'||type==='Race'?'R':'SR',value:type==='Driver'?420:type==='Team'?500:type==='Season'?600:300,number:type==='Driver'?(item.permanentNumber||'F1'):type==='Team'?'TEAM':type==='Season'?String(item.season):'GP',season:item.season,round:item.round,externalUrl:item.url||''};hc.value=usdCardValue(hc);DB.push(hc);
+        const hc={id:'hist-'+type.toLowerCase()+'-'+id,name,type,era,team:type==='Driver'?(item.nationality||location):type==='Season'?String(item.season):location,rarity:type==='Circuit'||type==='Race'?'R':'SR',value:type==='Driver'?420:type==='Team'?500:type==='Season'?600:300,number:type==='Driver'?(item.permanentNumber||'F1'):type==='Team'?'TEAM':type==='Season'?String(item.season):'GP',season:item.season,round:item.round,externalUrl:item.url||''};const valuation=usdCardValuation(hc);hc.value=valuation.value;hc.historicalValue=valuation.historicalValue;hc.valuationBasis=valuation.basis;DB.push(hc);
       }
     }catch(error){console.warn('Could not load historical '+type+' data',error);}
   }
