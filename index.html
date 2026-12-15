@@ -511,7 +511,7 @@ function cardHTML(c,mode='shelf'){
   else if(mode==='catalog'&&c.type==='Season')action='<button data-action="season-standings" data-season="'+c.season+'">VIEW STANDINGS</button>';
   const cardName=String(c.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const tier=getTier(c);
-  return '<article class="card '+tier+(mode==='reveal'?' pull-card':'')+'"><div class="tag">'+tier.toUpperCase()+' · '+c.type.toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+cardName+' '+c.type+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+cardName+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="image-credit">Photo search: Wikimedia Commons</div><div class="bottom"><span>◈ '+c.value+' CR</span>'+action+'</div></article>';
+  return '<article class="card '+tier+(mode==='reveal'?' pull-card':'')+'"><div class="tag">'+tier.toUpperCase()+' · '+c.type.toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+cardName+' '+String(c.team||'')+' '+String(c.era||'')+' '+c.type+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+cardName+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="image-credit">Photo search: Wikimedia Commons</div><div class="bottom"><span>◈ '+c.value+' CR</span>'+action+'</div></article>';
 }
 function sellCard(uid){let i=state.owned.findIndex(c=>c.uid===uid);if(i<0)return;let c=state.owned[i];if(!confirm('Sell '+c.name+' for '+Math.round(c.value*.55)+' credits?'))return;state.credits+=Math.round(c.value*.55);state.owned.splice(i,1);Object.keys(state.lineup).forEach(k=>{if(state.lineup[k]===uid)state.lineup[k]=null});save();toast('Card sold. Credits added.')}
 let shopFilter='all',shopQuery='',shopSort='featured',shopYear='all',shopTeam='all',shopLimit=120;
@@ -526,7 +526,7 @@ function buyMarketItem(id){
 function shopCardHTML(c){
   const safe=String(c.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const price=marketPrice(c),tier=getTier(c);
-  return '<article class="card '+tier+'"><div class="tag">'+tier.toUpperCase()+' · '+String(c.type).toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+safe+' '+String(c.team||'')+' '+String(c.type)+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+safe+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="bottom"><span>◈ '+price.toLocaleString()+' CR</span><button data-action="buy-item" data-id="'+String(c.id)+'">BUY ITEM</button></div><div class="image-credit">Wikimedia Commons image search</div></article>';
+  return '<article class="card '+tier+'"><div class="tag">'+tier.toUpperCase()+' · '+String(c.type).toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+safe+' '+String(c.team||'')+' '+String(c.era||'')+' '+String(c.type)+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+safe+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="bottom"><span>◈ '+price.toLocaleString()+' CR</span><button data-action="buy-item" data-id="'+String(c.id)+'">BUY ITEM</button></div><div class="image-credit">Wikimedia Commons image search</div></article>';
 }
 function renderShop(){
   if(!$('shopGrid'))return;
