@@ -93,7 +93,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 <section id="shop" class="hidden">
 <div class="section-head"><div><h2>Garage & personnel market</h2><p>Choose the exact item you want. No random result when you buy from the market.</p></div><b id="carMarketCount">DIRECT PURCHASES · HISTORICAL CARS LOADING</b></div>
 <div id="driverMarketTicker" class="driver-market-ticker"><div><b>DRIVER MARKET</b><span>Driver values reflect current championship form, then move after each Grand Prix using finishing position, grid position, points and retirements.</span></div><strong id="driverMarketStatus">CHECKING LATEST GRAND PRIX…</strong><small>POLEBOUND estimates · Grand Prix results</small></div>
-<div class="shelf-tools"><input id="shopSearch" type="search" placeholder="Search drivers, cars, teams, principals…" aria-label="Search the market"><select id="shopYear" class="secondary" style="padding:10px"><option value="all">All years · all cards</option></select><select id="shopTeam" class="secondary" style="padding:10px"><option value="all">All teams · all cards</option></select><select id="shopTier" class="secondary" style="padding:10px"><option value="all">All rarities</option><option>Common</option><option>Uncommon</option><option>Rare</option><option>Epic</option><option>Legendary</option><option>Mythic</option></select><select id="shopSort" class="secondary" style="padding:10px"><option value="featured">Featured</option><option value="newest">Year: newest first</option><option value="oldest">Year: oldest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Overall rating</option></select></div>
+<div class="shelf-tools"><input id="shopSearch" type="search" placeholder="Search drivers, cars, teams, principals…" aria-label="Search the market"><select id="shopYear" class="secondary" style="padding:10px"><option value="all">All years · all cards</option></select><select id="shopTeam" class="secondary" style="padding:10px"><option value="all">All teams · all cards</option></select><select id="shopTier" class="secondary" style="padding:10px"><option value="all">All rarities</option><option>Common</option><option>Uncommon</option><option>Rare</option><option>Epic</option><option>Legendary</option><option>Mythic</option></select><select id="shopStatus" class="secondary" style="padding:10px"><option value="all">Bought & not bought</option><option value="not-owned">Not bought</option><option value="owned">Already bought</option></select><select id="shopSort" class="secondary" style="padding:10px"><option value="featured">Featured</option><option value="newest">Year: newest first</option><option value="oldest">Year: oldest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Overall rating</option></select></div>
 <div class="tabs" id="shopFilters"><button class="active" data-shopfilter="all">All</button><button data-shopfilter="Team">Teams</button><button data-shopfilter="Car">Cars</button><button data-shopfilter="Driver">Drivers</button><button data-shopfilter="Principal">Team principals</button><button data-shopfilter="Overall">Overall cards</button></div>
 <div id="shopGrid" class="cards"></div><div style="display:flex;justify-content:center;margin:18px 0"><button id="shopMore" class="secondary hidden" type="button">SHOW MORE ITEMS</button></div>
 <p class="note">POLEBOUND values are simulated USD estimates, not real-money balances. Current driver values use reported or estimated annual F1 earnings where available; historical drivers, cars, teams and principals use editorial valuation estimates. No real-money purchases or cash-outs.</p>
@@ -547,7 +547,7 @@ function cardHTML(c,mode='shelf'){
   return '<article class="card '+tier+(mode==='reveal'?' pull-card':'')+'"><div class="tag">'+tier.toUpperCase()+' · '+c.type.toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+cardName+' '+String(c.team||'')+' '+String(c.era||'')+' '+c.type+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+cardName+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="image-credit">Photo search: Wikimedia Commons</div><div class="bottom"><span>◈ '+formatUSD(c.value)+'</span>'+action+'</div></article>';
 }
 function sellCard(uid){let i=state.owned.findIndex(c=>c.uid===uid);if(i<0)return;let c=state.owned[i];if(c.type==='Car')refreshCarCardValue(c);const resaleValue=Math.round((Number(c.value)||0)*.75);if(!confirm('Sell '+c.name+' for '+formatUSD(resaleValue)+' (75% of current market value)?'))return;state.credits+=resaleValue;state.owned.splice(i,1);Object.keys(state.lineup).forEach(k=>{if(state.lineup[k]===uid)state.lineup[k]=null});save();toast('Card sold. Credits added.')}
-let shopFilter='all',shopQuery='',shopSort='featured',shopYear='all',shopTeam='all',shopTier='all',shopLimit=120;
+let shopFilter='all',shopQuery='',shopSort='featured',shopYear='all',shopTeam='all',shopTier='all',shopStatus='all',shopLimit=120;
 function marketPrice(c){return Math.max(100000,Math.round(Number(c.value)||100000));}
 function normalizeDriverName(name){return String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
 async function refreshDriverMarket(){
@@ -616,20 +616,22 @@ function buyMarketItem(id){
   const c=DB.find(x=>x.id===id);if(!c)return toast('That market item is unavailable.');
   const price=marketPrice(c);if(state.credits<price)return toast('Not enough credits for '+c.name+'.');
   state.credits-=price;const copy={...c,uid:crypto.randomUUID(),rarity:c.rarity||'R'};
-  state.owned.unshift(copy);state.daily.missions.market++;save();toast(c.name+' purchased and added to your collection.');
-  showView('collection');
+  state.owned.unshift(copy);state.daily.missions.market++;save();toast(c.name+' purchased. You are still in the Shop.');
 }
+function isShopItemOwned(card){return state.owned.some(owned=>owned.id===card.id||(owned.type===card.type&&owned.name===card.name));}
 function shopCardHTML(c){
   const safe=String(c.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const price=marketPrice(c),tier=getTier(c);
+  const price=marketPrice(c),tier=getTier(c),owned=isShopItemOwned(c);
   const movement=c.type==='Driver'&&Number(c.marketChange)!==0?'<span class="market-change '+(c.marketChange>0?'market-up':'market-down')+'">'+(c.marketChange>0?'▲ +':'▼ ')+formatUSD(Math.abs(c.marketChange))+' CHANGE</span>':c.type==='Driver'?'<span class="market-change market-flat">— NO DAILY CHANGE</span>':'';
-return '<article class="card '+tier+'"><div class="tag">'+tier.toUpperCase()+' · '+String(c.type).toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+safe+' '+String(c.team||'')+' '+String(c.era||'')+' '+String(c.type)+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+safe+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="bottom"><span>◈ '+formatUSD(price)+'</span><button data-action="buy-item" data-id="'+String(c.id)+'">BUY ITEM</button></div>'+movement+'<div class="image-credit">Wikimedia Commons image search</div></article>';
+return '<article class="card '+tier+'"><div class="tag">'+tier.toUpperCase()+' · '+String(c.type).toUpperCase()+(owned?' · OWNED':'')+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+safe+' '+String(c.team||'')+' '+String(c.era||'')+' '+String(c.type)+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+safe+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="bottom"><span>◈ '+formatUSD(price)+'</span><button data-action="buy-item" data-id="'+String(c.id)+'">'+(owned?'BUY AGAIN':'BUY ITEM')+'</button></div>'+movement+'<div class="image-credit">Wikimedia Commons image search</div></article>';
 }
 function renderShop(){
   if(!$('shopGrid'))return;
   let items=DB.filter(c=>['Team','Car','Driver','Principal','Overall'].includes(c.type));
   if(shopFilter!=='all')items=items.filter(c=>c.type===shopFilter);
    if(shopTier!=='all')items=items.filter(c=>getTier(c)===shopTier);
+   if(shopStatus==='owned')items=items.filter(isShopItemOwned);
+   else if(shopStatus==='not-owned')items=items.filter(c=>!isShopItemOwned(c));
   if(shopYear!=='all')items=items.filter(c=>shopCardHasYear(c,Number(shopYear)));
   if(shopTeam!=='all')items=items.filter(c=>shopCardHasTeam(c,shopTeam));
   if(shopQuery)items=items.filter(c=>(c.name+' '+c.team+' '+c.era+' '+c.type).toLowerCase().includes(shopQuery));
@@ -679,6 +681,7 @@ $('shopSearch').addEventListener('input',e=>{shopQuery=e.target.value.toLowerCas
 $('shopYear').addEventListener('change',e=>{shopYear=e.target.value;shopFilter='all';shopLimit=60;document.querySelectorAll('#shopFilters button').forEach(x=>x.classList.toggle('active',x.dataset.shopfilter==='all'));renderShop();});
 $('shopTeam').addEventListener('change',e=>{shopTeam=e.target.value;shopFilter='all';shopLimit=60;document.querySelectorAll('#shopFilters button').forEach(x=>x.classList.toggle('active',x.dataset.shopfilter==='all'));renderShop();});
 $('shopTier').addEventListener('change',e=>{shopTier=e.target.value;shopLimit=60;renderShop();});
+ $('shopStatus').addEventListener('change',e=>{shopStatus=e.target.value;shopLimit=60;renderShop();});
 $('shopSort').addEventListener('change',e=>{shopSort=e.target.value;shopLimit=60;renderShop();});
 $('shopMore').addEventListener('click',()=>{shopLimit+=60;renderShop();});
 document.querySelectorAll('#shopFilters button').forEach(b=>b.onclick=()=>{shopFilter=b.dataset.shopfilter;if(shopFilter!=='Car'){shopYear='all';shopTeam='all';$('shopYear').value='all';$('shopTeam').value='all';}shopLimit=60;document.querySelectorAll('#shopFilters button').forEach(x=>x.classList.toggle('active',x===b));renderShop();});
