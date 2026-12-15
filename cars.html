@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F1 Car Archive | GRIDBOUND</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>POLEBOUND | Formula One Car Archive</title>
 <style>
-:root{color-scheme:dark;--bg:#080d16;--panel:#141e2b;--line:#304158;--muted:#a6b2c2;--red:#ef2948;--white:#f4f6f8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#273b5580,transparent 38%),var(--bg);color:var(--white);font:15px/1.55 Inter,system-ui,sans-serif}header{padding:18px clamp(18px,5vw,70px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#080d16eF;position:sticky;top:0}a{color:#c8d8ed}.brand{font-size:21px;font-weight:950;letter-spacing:-1px}.brand span{color:var(--red)}main{max-width:1180px;margin:auto;padding:32px 20px 70px}.eyebrow{color:#ff7185;font-size:11px;font-weight:900;letter-spacing:2px}.intro{padding:28px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(130deg,#1a293b,#121a27)}h1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-2px;margin:10px 0}.muted{color:var(--muted)}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:24px 0}.toolbar label{font-size:12px;font-weight:800;color:var(--muted)}select{background:#111b29;border:1px solid #465b75;color:white;border-radius:9px;padding:12px 15px;font:inherit;min-width:150px}.status{font-size:12px;color:var(--muted)}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat,.team{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}.stat b{display:block;font-size:24px}.section-title{margin:30px 0 12px;font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.car{background:linear-gradient(145deg,#1b2a3c,#111925);border:1px solid #344960;border-radius:14px;padding:17px}.car h3{margin:5px 0 3px;font-size:19px}.car .meta{color:var(--muted);font-size:12px}.car .tag{font-size:10px;letter-spacing:1.3px;color:#ff8192;font-weight:900}.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.team h3{margin:0 0 9px}.team p{margin:5px 0;font-size:13px}.empty{border:1px dashed #46566b;border-radius:12px;padding:24px;color:var(--muted)}footer{margin-top:35px;padding-top:15px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}@media(max-width:600px){.summary{grid-template-columns:1fr}.intro{padding:22px}}
+:root{color-scheme:dark;--bg:#080d16;--panel:#141e2b;--line:#304158;--muted:#a6b2c2;--red:#ef2948;--white:#f4f6f8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#273b5580,transparent 38%),var(--bg);color:var(--white);font:15px/1.55 Inter,system-ui,sans-serif}header{padding:18px clamp(18px,5vw,70px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#080d16eF;position:sticky;top:0}a{color:#c8d8ed}.brand{font-size:21px;font-weight:950;letter-spacing:-1px}.brand span{color:var(--red)}main{max-width:1180px;margin:auto;padding:32px 20px 70px}.eyebrow{color:#ff7185;font-size:11px;font-weight:900;letter-spacing:2px}.intro{padding:28px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(130deg,#1a293b,#121a27)}h1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-2px;margin:10px 0}.muted{color:var(--muted)}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:24px 0}.toolbar label{font-size:12px;font-weight:800;color:var(--muted)}select{background:#111b29;border:1px solid #465b75;color:white;border-radius:9px;padding:12px 15px;font:inherit;min-width:150px}.status{font-size:12px;color:var(--muted)}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat,.team{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}.stat b{display:block;font-size:24px}.section-title{margin:30px 0 12px;font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.car{background:linear-gradient(145deg,#1b2a3c,#111925);border:1px solid #344960;border-radius:14px;padding:17px}.car-photo{height:130px;margin:-17px -17px 13px;overflow:hidden;background:#0a111b;border-bottom:1px solid var(--line)}.car-photo img,.team-photo img{width:100%;height:100%;object-fit:cover;display:block}.photo-wait{height:100%;display:grid;place-items:center;color:var(--muted);font-size:10px;letter-spacing:1px;background:linear-gradient(110deg,#152235,#26384e,#152235)}.photo-credit{font-size:10px;color:var(--muted);margin-top:8px}.photo-credit a{color:#c8d8ed}.team-photo{height:145px;margin:-13px -13px 12px;border-radius:8px;overflow:hidden;background:#0a111b}.car h3{margin:5px 0 3px;font-size:19px}.car .meta{color:var(--muted);font-size:12px}.car .tag{font-size:10px;letter-spacing:1.3px;color:#ff8192;font-weight:900}.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.team h3{margin:0 0 9px}.team p{margin:5px 0;font-size:13px}.empty{border:1px dashed #46566b;border-radius:12px;padding:24px;color:var(--muted)}footer{margin-top:35px;padding-top:15px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}@media(max-width:600px){.summary{grid-template-columns:1fr}.intro{padding:22px}}
 </style></head><body>
-<header><div class="brand">GRID<span>GACHA</span> · F1 CAR ARCHIVE</div><a href="index.html">← Back to main site</a></header>
+<header><div class="brand">POLE<span>BOUND</span> · F1 CAR ARCHIVE</div><a href="index.html">← Back to main site</a></header>
 <main><section class="intro"><div class="eyebrow">FORMULA ONE · SEASON-BY-SEASON RECORD</div><h1>Every era.<br>Every grid.</h1><p class="muted">Choose a championship year to explore the cars and constructors entered that season, alongside the drivers who raced in that era. This is a separate, read-only historical reference and does not connect to cards, purchases, credits, or collections.</p></section>
 <div class="toolbar"><label for="year">SELECT SEASON</label><select id="year" disabled><option>Loading seasons…</option></select><span id="status" class="status">Loading historical data…</span></div>
 <div class="summary"><div class="stat"><span class="muted">SEASON</span><b id="seasonLabel">—</b></div><div class="stat"><span class="muted">CONSTRUCTORS</span><b id="teamCount">—</b></div><div class="stat"><span class="muted">DRIVERS</span><b id="driverCount">—</b></div></div>
@@ -37,14 +37,63 @@ async function renderYear(year){
  const season=seasonsData.find(s=>Number(s.year)===Number(year));const entries=[];
  for(const entrant of season?.entrants||[])for(const entry of entrant.constructors||[]){const team=nameOfConstructor(entry.constructorId);for(const item of entry.chassis||[]){const cid=item.chassisId||item.id;const record=chassis.find(c=>c.id===cid);entries.push({name:record?.fullName||record?.name||cid||'Chassis not listed',team,engine:record?.engine?.engineManufacturerId||record?.engineManufacturerId||''})}}
  const unique=[...new Map(entries.map(x=>[x.team+'|'+x.name,x])).values()].sort((a,b)=>a.team.localeCompare(b.team)||a.name.localeCompare(b.name));
- $('cars').innerHTML=unique.length?unique.map(c=>'<article class="car"><div class="tag">SEASON '+year+'</div><h3>'+esc(c.name)+'</h3><div class="meta">'+esc(c.team)+'</div>'+(c.engine?'<p class="meta">Engine reference: '+esc(c.engine)+'</p>':'')+'</article>').join(''):'<div class="empty">No chassis records were indexed for this season.</div>';
- $('teamCount').textContent=new Set(unique.map(x=>x.team)).size;
+ $('cars').innerHTML=unique.length?unique.map(c=>'<article class="car"><div class="car-photo"><span class="photo-wait" data-f1-photo="'+esc(c.name+' '+c.team+' '+year+' Formula One car')+'">F1 CAR PHOTO</span></div><div class="tag">SEASON '+year+'</div><h3>'+esc(c.name)+'</h3><div class="meta">'+esc(c.team)+'</div>'+(c.engine?'<p class="meta">Engine reference: '+esc(c.engine)+'</p>':'')+'<div class="photo-credit">Wikimedia Commons · F1-relevant images only</div></article>').join(''):'<div class="empty">No chassis records were indexed for this season.</div>';
+ $('teamCount').textContent=new Set(unique.map(x=>x.team)).size;hydrateF1Photos();
  try{
   let data=driverCache.get(year);if(!data){const [dr,co]=await Promise.all([getJSON('https://api.jolpi.ca/ergast/f1/'+year+'/drivers/?limit=100&format=json'),getJSON('https://api.jolpi.ca/ergast/f1/'+year+'/constructors/?limit=100&format=json')]);data={drivers:dr.MRData.DriverTable.Drivers||[],teams:co.MRData.ConstructorTable.Constructors||[]};driverCache.set(year,data)}
   const driverTeams=await Promise.all(data.drivers.map(async d=>{try{const r=await getJSON('https://api.jolpi.ca/ergast/f1/'+year+'/drivers/'+d.driverId+'/constructors/?limit=100&format=json');return {driver:d,teams:r.MRData.ConstructorTable.Constructors||[]}}catch(e){return {driver:d,teams:[]}}}));
-  $('driverCount').textContent=data.drivers.length;$('drivers').innerHTML=driverTeams.length?driverTeams.map(x=>'<article class="team"><h3>'+esc([x.driver.givenName,x.driver.familyName].join(' '))+'</h3><p class="muted">'+esc(x.driver.nationality||'')+(x.driver.permanentNumber?' · #'+esc(x.driver.permanentNumber):'')+'</p><p>Constructor: <b>'+esc(x.teams.map(t=>t.name).join(', ')||'Season entrant')+'</b></p></article>').join(''):'<div class="empty">No driver entries found for this year.</div>';
+  $('driverCount').textContent=data.drivers.length;$('drivers').innerHTML=driverTeams.length?driverTeams.map(x=>'<article class="team"><div class="team-photo"><span class="photo-wait" data-f1-photo="'+esc([x.driver.givenName,x.driver.familyName].join(' ')+' Formula One driver portrait '+year)+'">DRIVER PHOTO</span></div><h3>'+esc([x.driver.givenName,x.driver.familyName].join(' '))+'</h3><p class="muted">'+esc(x.driver.nationality||'')+(x.driver.permanentNumber?' · #'+esc(x.driver.permanentNumber):'')+'</p><p>Constructor: <b>'+esc(x.teams.map(t=>t.name).join(', ')||'Season entrant')+'</b></p><div class="photo-credit">Wikimedia Commons · F1-relevant images only</div></article>').join(''):'<div class="empty">No driver entries found for this year.</div>';
  }catch(e){$('driverCount').textContent='—';$('drivers').innerHTML='<div class="empty">Driver list unavailable for this season. '+esc(e.message)+'</div>'}
  if(!unique.length)$('teamCount').textContent='0';
 }
+
+const f1PhotoCache=new Map(),f1PhotoPending=new Map();
+async function findF1Photo(query){
+ if(f1PhotoCache.has(query))return f1PhotoCache.get(query);
+ if(f1PhotoPending.has(query))return f1PhotoPending.get(query);
+ const task=(async()=>{
+  const words=String(query).toLowerCase().replace(/formula one|formula 1|grand prix|f1|racing|car|driver|portrait|photo|19\d{2}|20\d{2}/g,' ').split(/[^a-z0-9]+/).filter(w=>w.length>2&&!['the','and','team','season'].includes(w));
+  if(!words.length)return null;
+  try{
+   const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(query)+'&gsrnamespace=6&gsrlimit=40&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*';
+   const response=await fetch(url);if(!response.ok)return null;
+   const data=await response.json(),pages=Object.values(data.query?.pages||{});
+   const candidates=pages.map(p=>{
+    const info=p.imageinfo?.[0],meta=info?.extmetadata||{};
+    const title=String(p.title||'').toLowerCase().replace(/[^a-z0-9]+/g,' ');
+    const desc=String(meta.ImageDescription?.value||'').replace(/<[^>]*>/g,' ').toLowerCase().replace(/[^a-z0-9]+/g,' ');
+    const hay=title+' '+desc,context=/formula one|formula 1|grand prix|\bf1\b|fia formula|world championship/i.test(hay);
+    const titleHits=words.filter(w=>title.includes(w));
+    let score=titleHits.length*8+words.filter(w=>hay.includes(w)).length*2;
+    if(/logo|poster|diagram|illustration|model car|toy car|video game|simulator|calendar/i.test(title))score-=30;
+    return {p,info,meta,context,titleHits,score};
+   }).filter(x=>x.info?.thumburl&&x.context&&x.titleHits.length>=1);
+   candidates.sort((a,b)=>b.score-a.score);const best=candidates[0];if(!best)return null;
+   const result={url:best.info.thumburl,page:'https://commons.wikimedia.org/wiki/'+best.p.title.replaceAll(' ','_'),license:best.meta.LicenseShortName?.value||'See file licence'};
+   f1PhotoCache.set(query,result);return result;
+  }catch(e){console.warn('F1 archive photo search failed',e);return null;}
+ })();
+ f1PhotoPending.set(query,task);try{return await task;}finally{f1PhotoPending.delete(query);}
+}
+async function loadF1Photo(node){
+ if(!node||node.dataset.loading||node.dataset.done)return;
+ node.dataset.loading='1';const query=node.dataset.f1Photo,result=await findF1Photo(query);
+ if(!node.isConnected)return;
+ if(!result){node.textContent='F1 IMAGE UNAVAILABLE';node.dataset.done='1';return;}
+ const parent=node.parentNode,img=document.createElement('img');img.loading='lazy';img.alt=query;img.src=result.url;
+ img.onerror=()=>{img.remove();node.textContent='F1 IMAGE UNAVAILABLE';};
+ parent.replaceChild(img,node);
+ const credit=parent.parentNode.querySelector('.photo-credit');
+ if(credit){const a=document.createElement('a');a.href=result.page;a.target='_blank';a.rel='noopener';a.textContent='Image source · '+result.license;credit.replaceChildren(a);}
+ node.dataset.done='1';
+}
+function hydrateF1Photos(){
+ document.querySelectorAll('[data-f1-photo]').forEach(node=>{
+  if(node.dataset.observed||node.dataset.done)return;node.dataset.observed='1';
+  if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){observer.unobserve(entry.target);loadF1Photo(entry.target);}}),{rootMargin:'900px'});observer.observe(node);}
+  else loadF1Photo(node);
+ });
+}
+
 $('year').addEventListener('change',e=>renderYear(e.target.value));load();
 </script></body></html>
