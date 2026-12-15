@@ -779,7 +779,7 @@ function assetTeamKey(card){
  ];
  const found=aliases.find(([needle])=>x.includes(needle));return found?found[1]:'';
 }
-function assetBaseValue(card){const raw=Number(card?.marketBaseValue)||usdCardValue(card);return Math.max(100000,raw);}
+function assetBaseValue(card){return Math.max(100000,usdCardValue(card));}
 async function refreshAssetMarket(){
  const status=$('assetMarketStatus');if(status)status.textContent='CHECKING LIVE PADDOCK MARKET…';
  let market={lastRaceKey:'',prices:{},lastRaceName:'',lastUpdated:''};
@@ -810,6 +810,7 @@ async function refreshAssetMarket(){
    raceByTeam[key]=row;
   });
   const raceKey=String(race.season)+'-'+String(race.round),raceName=(race.raceName||'Grand Prix')+' '+race.season;
+  const winnerPoints=Math.max(0,Number(results[0]?.points)||0),globalCollectorPulse=Math.max(-.003,Math.min(.003,(winnerPoints-15)*.0003));
   const next={...market.prices};
   const cards=[...DB,...state.owned,...state.teams.flatMap(t=>t.cards||[])].filter(c=>['Team','Principal','Car'].includes(c?.type));
   const seen=new Set();
@@ -818,7 +819,6 @@ async function refreshAssetMarket(){
    if(seen.has(key))continue;seen.add(key);
    const teamKey=assetTeamKey(card);if(!teamKey)continue;
    const standing=rankByTeam[teamKey],raceInfo=raceByTeam[teamKey];
-   if(!standing&&!raceInfo)continue;
    const id=card.type+'|'+normalizeAssetName(card.name)+'|'+(card.type==='Car'?String(card.year||card.years?.[0]||'historic'):'');
    const base=assetBaseValue(card),existing=next[id]||{},previous=Number(existing.price)||base;
    let target=base,move=0;
@@ -832,14 +832,17 @@ async function refreshAssetMarket(){
     if(raceInfo)move+=(raceInfo.points/60)*.008+raceInfo.gridGain*.0015-raceInfo.dnfs*.008;
    }else if(card.type==='Car'){
     const year=Number(card.year)||Number((Array.isArray(card.years)?card.years[0]:card.years)||0)||0;
-    if(year>=Number(race.season)-1&&year<=Number(race.season)){
-     const rankFactor=standing?(standing.rank===1?1.16:standing.rank<=3?1.08:standing.rank<=5?1.02:.94):1;
+    if(year>=Number(race.season)-1&&year<=Number(race.season)&&standing){
+     const rankFactor=standing.rank===1?1.16:standing.rank<=3?1.08:standing.rank<=5?1.02:.94;
      target=base*rankFactor;if(raceInfo)move+=(raceInfo.points/70)*.008+raceInfo.gridGain*.0015-raceInfo.dnfs*.006;
     }else{
-     // Classic chassis receive a small collector-index drift from the live F1 market, not fabricated auction quotes.
-     const avgRank=standings.reduce((sum,x)=>sum+(Number(x.position)||11),0)/standings.length;
-     target=base*(1+Math.max(-.025,Math.min(.025,(6-avgRank)*.002)));
+     // Classic chassis use a small championship-linked collector sentiment index; this is not a live auction quote.
+     move+=globalCollectorPulse;
     }
+   }
+   if(!standing&&!raceInfo){
+    // Retired constructors and former principals still move with the broad F1 collector-interest index.
+    move+=globalCollectorPulse;
    }
    if(market.lastRaceKey!==raceKey){
     const correction=(target-previous)*.10;
