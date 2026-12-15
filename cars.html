@@ -9,7 +9,7 @@
 <div class="summary"><div class="stat"><span class="muted">SEASON</span><b id="seasonLabel">—</b></div><div class="stat"><span class="muted">CONSTRUCTORS</span><b id="teamCount">—</b></div><div class="stat"><span class="muted">DRIVERS</span><b id="driverCount">—</b></div></div>
 <h2 class="section-title">Cars and constructors</h2><div id="cars" class="grid"><div class="empty">Preparing the archive…</div></div>
 <h2 class="section-title">Drivers on the grid</h2><div id="drivers" class="teams"><div class="empty">Waiting for season data…</div></div>
-<footer>Historical data: <a href="https://github.com/f1db/f1db">F1DB</a> and <a href="https://github.com/jolpica/jolpica-f1">Jolpica-F1</a>. F1DB data is distributed under its published open-data licence; attribution and licence details are available in the source repository. Photos are intentionally omitted rather than showing mismatched car images.</footer>
+<footer>Historical data: <a href="https://github.com/f1db/f1db">F1DB</a> and <a href="https://github.com/jolpica/jolpica-f1">Jolpica-F1</a>. F1DB data is distributed under its published open-data licence; attribution and licence details are available in the source repository. Photos are loaded from Wikimedia Commons only when the result can be matched to the specific car or driver and verified as Formula One-related; otherwise an unavailable placeholder is shown.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);let seasonsData=[],constructors=[],chassis=[],driverCache=new Map();
@@ -81,7 +81,7 @@ async function loadF1Photo(node){
  if(!node.isConnected)return;
  if(!result){node.textContent='F1 IMAGE UNAVAILABLE';node.dataset.done='1';return;}
  const parent=node.parentNode,img=document.createElement('img');img.loading='lazy';img.alt=query;img.src=result.url;
- img.onerror=()=>{img.remove();node.textContent='F1 IMAGE UNAVAILABLE';};
+ img.onerror=()=>{img.remove();const fallback=document.createElement('span');fallback.className='photo-wait';fallback.textContent='F1 IMAGE UNAVAILABLE';parent.append(fallback);};
  parent.replaceChild(img,node);
  const credit=parent.parentNode.querySelector('.photo-credit');
  if(credit){const a=document.createElement('a');a.href=result.page;a.target='_blank';a.rel='noopener';a.textContent='Image source · '+result.license;credit.replaceChildren(a);}
