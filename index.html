@@ -136,7 +136,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 </section></main><div id="pullModal" class="account-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pullTitle">
   <div class="account-box" style="width:min(850px,100%);text-align:center">
     <div class="eyebrow">NEW ACQUISITIONS</div><h2 id="pullTitle" style="font-size:30px;margin:8px 0">YOUR PACK RESULTS</h2>
-    <p class="muted">Three new cards added to your collection.</p>
+    <p class="muted" id="pullSubtitle">Three new cards added to your collection.</p>
     <div id="pullCards" class="cards" style="text-align:left;margin:20px 0"></div>
     <button class="primary" onclick="closePulls()">ADD TO MY COLLECTION</button>
   </div>
@@ -654,10 +654,11 @@ function buyScoutCards(){
  if(state.credits<total)return toast('Not enough credits for these selected cards. Total: '+formatUSD(total));
  if(!confirm('Buy '+chosen.length+' selected card(s) for '+formatUSD(total)+'?'))return;
  state.credits-=total;
- chosen.forEach(({card})=>{const tier=getTier(card);state.owned.unshift({...card,rarity:card.type==='Driver'?({Common:'R',Uncommon:'U',Rare:'SR',Epic:'SSR',Legendary:'UR',Mythic:'MR'}[tier]):tier,uid:crypto.randomUUID()});});
- state.daily.missions.packs=(state.daily.missions.packs||0)+chosen.length;
- const purchased=chosen.map(({card})=>state.owned.find(c=>c.uid&&c.name===card.name&&c.type===card.type&&c!==card)).filter(Boolean);
+ const purchased=chosen.map(({card})=>{const tier=getTier(card);return {...card,rarity:card.type==='Driver'?({Common:'R',Uncommon:'U',Rare:'SR',Epic:'SSR',Legendary:'UR',Mythic:'MR'}[tier]):tier,uid:crypto.randomUUID()};});
+ state.owned.unshift(...purchased);
+ state.daily.missions.packs=(state.daily.missions.packs||0)+purchased.length;
  save();scoutOffer=null;renderScoutMarket();
+ $('pullSubtitle').textContent=purchased.length+' card'+(purchased.length===1?'':'s')+' added to your collection.';
  $('pullCards').innerHTML=purchased.map(c=>cardHTML(c,'reveal')).join('');
  $('pullModal').classList.remove('hidden');hydrateCommonsImages();
  toast(chosen.length+' card(s) added to your collection.');
