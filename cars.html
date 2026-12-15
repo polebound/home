@@ -55,17 +55,19 @@ async function findF1Photo(query){
   const words=String(query).toLowerCase().replace(/formula one|formula 1|grand prix|f1|racing|car|driver|portrait|photo|19\d{2}|20\d{2}/g,' ').split(/[^a-z0-9]+/).filter(w=>w.length>2&&!['the','and','team','season'].includes(w));
   if(!words.length)return null;
   try{
-   const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(query)+'&gsrnamespace=6&gsrlimit=40&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*';
+   const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(query)+'&gsrnamespace=6&gsrlimit=60&prop=imageinfo|categories&iiprop=url|extmetadata&iiurlwidth=900&cllimit=30&format=json&origin=*';
    const response=await fetch(url);if(!response.ok)return null;
    const data=await response.json(),pages=Object.values(data.query?.pages||{});
    const candidates=pages.map(p=>{
     const info=p.imageinfo?.[0],meta=info?.extmetadata||{};
     const title=String(p.title||'').toLowerCase().replace(/[^a-z0-9]+/g,' ');
     const desc=String(meta.ImageDescription?.value||'').replace(/<[^>]*>/g,' ').toLowerCase().replace(/[^a-z0-9]+/g,' ');
-    const hay=title+' '+desc,context=/formula one|formula 1|grand prix|\bf1\b|fia formula|world championship/i.test(hay);
+    const categories=(p.categories||[]).map(c=>c.title.toLowerCase()).join(' ');
+    const context=/category:.*(formula one|formula 1|fia formula one|f1 world championship|formula one world championship)/i.test(categories);
     const titleHits=words.filter(w=>title.includes(w));
-    let score=titleHits.length*8+words.filter(w=>hay.includes(w)).length*2;
-    if(/logo|poster|diagram|illustration|model car|toy car|video game|simulator|calendar/i.test(title))score-=30;
+    let score=titleHits.length*10+words.filter(w=>desc.includes(w)).length*2;
+    if(/logo|poster|diagram|illustration|model car|toy car|video game|simulator|calendar/i.test(title))score-=40;
+    if(/nascar|indycar|motogp|motorcycle|rally|formula e|formula 2|formula 3|karting/i.test(title+' '+desc))score-=30;
     return {p,info,meta,context,titleHits,score};
    }).filter(x=>x.info?.thumburl&&x.context&&x.titleHits.length>=1);
    candidates.sort((a,b)=>b.score-a.score);const best=candidates[0];if(!best)return null;
