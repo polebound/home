@@ -304,7 +304,8 @@ document.addEventListener('click',event=>{
   else if(action==='select-driver')selectDriver(button.dataset.slot,button.dataset.uid);
 });
 function choose(arr){return arr[Math.floor(Math.random()*arr.length)]}
-const PACK_RATES={starter:{Common:60,Rare:28,Epic:10,Legendary:2},premium:{Common:35,Rare:40,Epic:20,Legendary:5},legend:{Common:15,Rare:35,Epic:35,Legendary:15}};
+const STANDARD_PACK_RATES={Common:60,Rare:25,Epic:10,Legendary:5};
+const PACK_RATES={starter:STANDARD_PACK_RATES,premium:STANDARD_PACK_RATES,legend:STANDARD_PACK_RATES};
 const DRIVER_TIERS={
  'Michael Schumacher':'Legendary','Lewis Hamilton':'Legendary','Juan Manuel Fangio':'Legendary','Alain Prost':'Legendary',
  'Ayrton Senna':'Epic','Max Verstappen':'Epic','Sebastian Vettel':'Epic','Fernando Alonso':'Epic','Niki Lauda':'Epic','Jackie Stewart':'Epic','Jim Clark':'Epic','Emerson Fittipaldi':'Epic','Nelson Piquet':'Epic','Mika Hakkinen':'Epic','Kimi Raikkonen':'Epic','Jenson Button':'Epic','Nico Rosberg':'Epic',
@@ -360,9 +361,9 @@ async function findCommonsImage(query){
   if(commonsPending.has(query))return commonsPending.get(query);
   const task=(async()=>{
     try{
-      const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(query+' Grand Prix racing photograph')+'&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&format=json&origin=*';
+      const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+query+'" Formula One racing photograph')+'&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&format=json&origin=*';
       const response=await fetch(endpoint),data=await response.json(),pages=Object.values(data.query?.pages||{});
-      const page=pages.find(p=>p.imageinfo?.[0]?.thumburl&&p.imageinfo[0].extmetadata?.LicenseShortName?.value&&!/logo|poster|flag|map/i.test(p.title));
+      const page=pages.find(p=>p.imageinfo?.[0]?.thumburl&&p.imageinfo[0].extmetadata?.LicenseShortName?.value&&!/logo|poster|flag|map|diagram|illustration/i.test(p.title))||pages.find(p=>p.imageinfo?.[0]?.thumburl&&!/logo|poster|flag|map|diagram|illustration/i.test(p.title));
       if(!page)return null;
       const info=page.imageinfo[0],meta=info.extmetadata||{};
       const result={url:info.thumburl,page:'https://commons.wikimedia.org/wiki/'+page.title.replaceAll(' ','_'),license:meta.LicenseShortName?.value||'Licence details',artist:(meta.Artist?.value||'').replace(/<[^>]*>/g,'').slice(0,90)};
@@ -392,7 +393,7 @@ const imageObserver=new IntersectionObserver(async entries=>{
     }
     node.dataset.done='1';
   }
-},{rootMargin:'250px'});
+},{rootMargin:'900px'});
 
 const baseRender=render;
 render=function(){try{baseRender();hydrateCommonsImages();}catch(error){console.error('Grid Gacha render error:',error);toast('A display error occurred. Refresh the page.');}};
