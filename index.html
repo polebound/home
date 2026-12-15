@@ -43,6 +43,11 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 @keyframes shimmer{to{background-position:-200% 0}}
 @media(max-width:760px){header{height:auto;min-height:70px;flex-wrap:wrap;gap:6px;padding:10px 14px}.brand{font-size:21px}header>div:last-child{gap:6px!important}main{padding:20px 14px 60px}.hero-main{min-height:260px}.cards{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}.card{min-height:265px}.card .portrait{height:115px}}
 @media(max-width:430px){nav button{font-size:11px;padding:7px 8px}.credits{padding:6px 9px;font-size:12px}#accountButton{font-size:10px;padding:7px}.hero h1{letter-spacing:-2.5px}}
+
+.pull-card{animation:pullIn .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pullIn{from{opacity:0;transform:translateY(30px) scale(.88) rotateY(12deg)}to{opacity:1;transform:none}}
+#pullModal .account-box{max-height:90vh;overflow:auto}
+@media(max-width:650px){#pullCards.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#pullModal .account-box{padding:15px}}
 </style><script src="supabase-config.js"></script></head>
 <body>
 <header><div class="brand">GRID<span>GACHA</span></div><nav><button class="active" data-view="home">Home</button><button data-view="collection">Collection</button><button data-view="team">My Team</button></nav><div style="display:flex;align-items:center;gap:10px"><button class="secondary" id="accountButton" onclick="openAccount()">SIGN IN</button><div class="credits">◈ <b id="credits">2,500</b></div></div></header>
@@ -57,8 +62,16 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 </section>
 <section id="collection" class="hidden"><div class="section-head"><div><h2>Card shelf</h2><p>Manage your collection. Sell cards for virtual credits.</p></div><b id="collectionCount">0 cards</b></div><div class="shelf-tools"><input id="shelfSearch" type="search" placeholder="Search drivers, cars or teams…" aria-label="Search your card collection"><span class="muted" style="font-size:12px">Find a card in your garage</span></div><div class="tabs" id="filters"><button class="active" data-filter="all">All</button><button data-filter="Driver">Drivers</button><button data-filter="Car">Cars</button><button data-filter="Team">Teams</button></div><div id="shelf" class="cards"><div class="empty">No cards yet. Open a pack to start collecting.</div></div></section>
 <section id="team" class="hidden"><div class="section-head"><div><h2>Team builder</h2><p>Choose one constructor, two drivers and one car.</p></div><button class="secondary" onclick="clearTeam()">CLEAR LINEUP</button></div><div class="panel"><div class="eyebrow">YOUR RACE SQUAD</div><div class="team-slots" id="teamSlots"></div><div class="rowline"><span class="muted">Lineup value</span><b id="lineupValue">0 CR</b></div><div style="display:flex;gap:10px;margin-top:15px;flex-wrap:wrap"><button class="primary" onclick="saveTeam()">SAVE TEAM</button><button class="secondary" onclick="sellTeam()">SELL COMPLETE TEAM (+25% BONUS)</button></div></div><div class="section-head"><div><h2>Available cards</h2><p>Select a card to fill the next matching slot.</p></div></div><div id="teamCards" class="cards"></div><div class="section-head"><div><h2>Saved teams</h2><p>Sell a full lineup as one collection.</p></div></div><div id="savedTeams"></div></section>
-<p class="note">Grid Gacha is an unofficial fan-made collectible game and is not affiliated with, endorsed by, or sponsored by Formula 1, the FIA or any racing team. Names and historical facts are used for identification. Images may be sourced from Wikimedia Commons; check each file's licence before reuse. Sources: Formula 1 official website, FIA historical records and Wikimedia Commons. Progress is saved in this browser only; online accounts and cloud saves are not enabled yet.</p>
-</main><div id="accountModal" class="account-modal hidden" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+<p class="note">Grid Gacha is an unofficial fan-made collectible game and is not affiliated with, endorsed by, or sponsored by Formula 1, the FIA or any racing team. Names and historical facts are used for identification. Images may be sourced from Wikimedia Commons; check each file's licence before reuse. Sources: Formula 1 official website, FIA historical records and Wikimedia Commons. Progress saves in this browser. Optional cloud accounts require the Supabase setup described in SUPABASE_SETUP.md.</p>
+</main><div id="pullModal" class="account-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pullTitle">
+  <div class="account-box" style="width:min(850px,100%);text-align:center">
+    <div class="eyebrow">NEW ACQUISITIONS</div><h2 id="pullTitle" style="font-size:30px;margin:8px 0">YOUR PACK RESULTS</h2>
+    <p class="muted">Three new cards added to your collection.</p>
+    <div id="pullCards" class="cards" style="text-align:left;margin:20px 0"></div>
+    <button class="primary" onclick="closePulls()">ADD TO MY COLLECTION</button>
+  </div>
+</div>
+<div id="accountModal" class="account-modal hidden" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
   <div class="account-box">
     <div style="display:flex;justify-content:space-between;align-items:center"><div class="eyebrow">PLAYER PROFILE</div><button class="quiet" onclick="closeAccount()">CLOSE ✕</button></div>
     <h2 id="accountTitle" style="margin:8px 0">Your Grid Gacha account</h2>
@@ -167,10 +180,11 @@ function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden')
 function showView(v){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 function choose(arr){return arr[Math.floor(Math.random()*arr.length)]}
-function openPack(kind){let cost={starter:500,premium:1000,legend:2000}[kind];if(state.credits<cost)return toast('Not enough credits. Sell cards to earn more.');state.credits-=cost;let pulls=[];for(let i=0;i<3;i++){let pool=DB.filter(c=>kind==='legend'?['UR','SSR'].includes(c.rarity):kind==='premium'?c.rarity!=='R':true);let card=choose(pool);let copy={...card,uid:crypto.randomUUID()};state.owned.unshift(copy);pulls.push(copy)}save();toast('Pack opened! '+pulls.map(c=>c.name).join(' • '));}
+function openPack(kind){let cost={starter:500,premium:1000,legend:2000}[kind];if(state.credits<cost)return toast('Not enough credits. Sell cards to earn more.');state.credits-=cost;let pulls=[];for(let i=0;i<3;i++){let pool=DB.filter(c=>kind==='legend'?['UR','SSR'].includes(c.rarity):kind==='premium'?c.rarity!=='R':true);let card=choose(pool);let copy={...card,uid:crypto.randomUUID()};state.owned.unshift(copy);pulls.push(copy)}save();$('pullCards').innerHTML=pulls.map(c=>cardHTML(c,'reveal')).join('');$('pullModal').classList.remove('hidden');}
+function closePulls(){$('pullModal').classList.add('hidden');}
 function cardHTML(c,mode='shelf'){
-  let action=mode==='shelf'?'<button onclick="sellCard(\\''+c.uid+'\\')">SELL '+Math.round(c.value*.55)+' CR</button>':'<button onclick="selectForTeam(\\''+c.uid+'\\')">ADD TO TEAM</button>';
-  return '<article class="card '+c.rarity+'"><div class="tag">'+c.rarity+' · '+c.type.toUpperCase()+'</div><div class="portrait"><span data-commons-search="'+c.name.replace(/"/g,'')+' '+c.type+' Formula One'+'">'+c.number+'</span></div><h3>'+c.name+'</h3><small>'+c.era+' · '+c.team+'</small><div class="image-credit">Searching Wikimedia Commons…</div><div class="bottom"><span>◈ '+c.value+' CR</span>'+action+'</div></article>';
+  let action=mode==='shelf'?'<button onclick="sellCard(\\''+c.uid+'\\')">SELL '+Math.round(c.value*.55)+' CR</button>':mode==='team'?'<button onclick="selectForTeam(\\''+c.uid+'\\')">ADD TO TEAM</button>':'';
+  return '<article class="card '+c.rarity+(mode==='reveal'?' pull-card':'')+'"><div class="tag">'+c.rarity+' · '+c.type.toUpperCase()+'</div><div class="portrait"><span data-commons-search="'+c.name.replace(/"/g,'')+' '+c.type+' Formula One'+'">'+c.number+'</span></div><h3>'+c.name+'</h3><small>'+c.era+' · '+c.team+'</small><div class="image-credit">Searching Wikimedia Commons…</div><div class="bottom"><span>◈ '+c.value+' CR</span>'+action+'</div></article>';
 }
 function sellCard(uid){let i=state.owned.findIndex(c=>c.uid===uid);if(i<0)return;let c=state.owned[i];if(!confirm('Sell '+c.name+' for '+Math.round(c.value*.55)+' credits?'))return;state.credits+=Math.round(c.value*.55);state.owned.splice(i,1);Object.keys(state.lineup).forEach(k=>{if(state.lineup[k]===uid)state.lineup[k]=null});save();toast('Card sold. Credits added.')}
 let filter='all',shelfQuery='';$('shelfSearch').addEventListener('input',e=>{shelfQuery=e.target.value.toLowerCase();render()});document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('active',x===b));render()});
