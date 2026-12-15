@@ -641,7 +641,7 @@ function startScoutMarket(){
  const shuffled=pool.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
  const offers=shuffled.slice(0,10);
  while(offers.length<10)offers.push(choose(pool));
- scoutOffer={type,quantity,items:offers.map((card,index)=>{const clues=scoutClueOptions(card);for(let i=clues.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[clues[i],clues[j]]=[clues[j],clues[i]];}const marketValue=Math.max(100000,Number(card.value)||100000),buyMultiplier=.65+Math.random()*.30,price=Math.max(100000,Math.round(marketValue*buyMultiplier/100000)*100000);return {card,price,clues,revealed:[],selected:false,index};})};
+ scoutOffer={type,quantity,items:offers.map((card,index)=>{const clues=scoutClueOptions(card);for(let i=clues.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[clues[i],clues[j]]=[clues[j],clues[i]];}const marketValue=Math.max(100000,Number(card.value)||100000),buyMultiplier=.68+Math.random()*.08,price=Math.max(10000,Math.round(marketValue*buyMultiplier/10000)*10000);return {card,price,clues,revealed:[],selected:false,index};})};
  renderScoutMarket();
 }
 function scoutPeek(index){
