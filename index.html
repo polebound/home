@@ -54,7 +54,8 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 .google-signin{width:100%;display:flex;justify-content:center;align-items:center;gap:12px;margin:20px 0 8px;padding:14px 18px;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .18s,box-shadow .18s}
 .google-signin:hover{transform:translateY(-2px);box-shadow:0 8px 24px #0005;background:#f8faff}
 .google-g{font-size:21px;font-weight:800;font-family:Arial,sans-serif;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75%);color:transparent;background-clip:text;-webkit-background-clip:text}
-</style><script src="supabase-config.js"></script></head>
+</style><script src="supabase-config.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+</head>
 <body>
 <header><div class="brand">GRID<span>GACHA</span></div><nav><button class="active" data-view="home">Home</button><button data-view="collection">Collection</button><button data-view="team">My Team</button><button data-view="database">Database</button></nav><div style="display:flex;align-items:center;gap:10px"><button class="secondary" id="accountButton" onclick="openAccount()">SIGN IN</button><div class="credits">◈ <b id="credits">2,500</b></div></div></header>
 <main>
@@ -70,7 +71,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 <section id="database" class="hidden">
 <div class="section-head"><div><h2>F1 Historical Database</h2><p>Explore drivers and constructors from the championship's first season onwards.</p></div><b id="databaseCount">Loading history…</b></div>
 <div class="shelf-tools"><input id="databaseSearch" type="search" placeholder="Search any driver or constructor…" aria-label="Search historical F1 database"><span class="muted" style="font-size:12px">Includes one-season and independent entrants</span></div>
-<div class="tabs" id="databaseFilters"><button class="active" data-dbfilter="all">All</button><button data-dbfilter="Driver">Drivers</button><button data-dbfilter="Team">Constructors</button><button data-dbfilter="Circuit">Circuits</button><button data-dbfilter="Season">Seasons</button><button data-dbfilter="Race">Races</button></div>
+<div class="tabs" id="databaseFilters"><button class="active" data-dbfilter="all">All</button><button data-dbfilter="Driver">Drivers</button><button data-dbfilter="Team">Constructors</button><button data-dbfilter="Circuit">Circuits</button><button data-dbfilter="Season">Seasons</button><button data-dbfilter="Race">Races</button><button data-dbfilter="Car">Chassis</button><button data-dbfilter="Engine">Engines</button><button data-dbfilter="Engine Manufacturer">Engine makers</button><button data-dbfilter="Tyre Manufacturer">Tyre makers</button></div>
 <div id="databaseGrid" class="cards"></div>
 <div style="display:flex;justify-content:center;margin:22px"><button id="databaseMore" class="secondary" onclick="showMoreDatabase()">LOAD MORE</button></div>
 <p class="note">Historical records are loaded from the Jolpica-F1 historical data API. Short-lived constructors and independent entrants are included. Photos are searched separately and may not exist for every subject.</p>
@@ -172,6 +173,50 @@ async function loadHistoricalDatabase(){
   $('databaseCount').textContent=count?count.toLocaleString()+' historical entries':'Historical feed unavailable';
   renderDatabase();render();
 }
+
+async function loadF1DBTechnicalArchive(){
+  try{
+    const cache=localStorage.getItem('gridGachaF1DBTechnical');
+    if(cache){
+      const parsed=JSON.parse(cache);
+      if(parsed.version==='v2026.23.0'&&Array.isArray(parsed.rows)){
+        for(const row of parsed.rows)if(!DB.some(c=>c.id===row.id))DB.push(row);
+        renderDatabase();return;
+      }
+    }
+  }catch(e){}
+  try{
+    if(!window.JSZip)throw new Error('Archive reader unavailable');
+    const response=await fetch('https://github.com/f1db/f1db/releases/download/v2026.23.0/f1db-json-splitted.zip');
+    if(!response.ok)throw new Error('F1DB archive download failed');
+    const zip=await JSZip.loadAsync(await response.arrayBuffer());
+    const additions=[];
+    for(const [path,file] of Object.entries(zip.files)){
+      if(file.dir||!path.toLowerCase().endsWith('.json'))continue;
+      const base=path.toLowerCase().split('/').pop();
+      let type='';
+      if(base.includes('chassis'))type='Car';
+      else if(base.includes('engine-manufacturers'))type='Engine Manufacturer';
+      else if(base.includes('engines'))type='Engine';
+      else if(base.includes('tyre-manufacturers'))type='Tyre Manufacturer';
+      else continue;
+      let parsed;
+      try{parsed=JSON.parse(await file.async('string'));}catch(e){continue;}
+      let rows=Array.isArray(parsed)?parsed:Object.values(parsed||{}).find(Array.isArray)||[];
+      for(const item of rows){
+        const name=item.fullName||item.name||item.id;
+        if(!name)continue;
+        const id='f1db-'+type.toLowerCase().replaceAll(' ','-')+'-'+(item.id||name.toLowerCase().replace(/[^a-z0-9]+/g,'-'));
+        additions.push({id,name,type,era:item.year||item.startYear||'F1 historical technical archive',team:item.constructor?.name||item.manufacturer?.name||item.country?.name||'Formula 1',rarity:type==='Car'?'SR':'R',value:type==='Car'?500:300,number:item.year||'F1',externalUrl:item.url||''});
+      }
+    }
+    for(const row of additions)if(!DB.some(c=>c.id===row.id))DB.push(row);
+    try{localStorage.setItem('gridGachaF1DBTechnical',JSON.stringify({version:'v2026.23.0',rows:additions}));}catch(e){}
+    $('databaseCount').textContent=DB.length.toLocaleString()+' F1 records';
+    renderDatabase();
+  }catch(error){console.warn('F1DB technical archive could not load:',error);$('databaseCount').textContent='Core history loaded · technical archive unavailable';}
+}
+
 function renderDatabase(){
   const all=DB.filter(c=>databaseFilter==='all'||c.type===databaseFilter).filter(c=>!databaseQuery||(c.name+' '+c.team+' '+c.era).toLowerCase().includes(databaseQuery));
   const shown=all.slice(0,databaseLimit);
@@ -363,4 +408,5 @@ render=function(){baseRender();hydrateCommonsImages();};
 initAccounts();
 render();
 loadHistoricalDatabase();
+loadF1DBTechnicalArchive();
 </script></body></html>
