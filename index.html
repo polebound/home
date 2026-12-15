@@ -641,7 +641,7 @@ function startScoutMarket(){
  const shuffled=pool.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
  const offers=shuffled.slice(0,10);
  while(offers.length<10)offers.push(choose(pool));
- scoutOffer={type,quantity,items:offers.map((card,index)=>{const clues=scoutClueOptions(card);for(let i=clues.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[clues[i],clues[j]]=[clues[j],clues[i]];}const marketValue=Math.max(100000,Number(card.value)||100000),buyMultiplier=.68+Math.random()*.08,price=Math.max(10000,Math.round(marketValue*buyMultiplier/10000)*10000);return {card,price,clues,revealed:[],selected:false,index};})};
+ scoutOffer={type,quantity,items:offers.map((card,index)=>{const clues=scoutClueOptions(card);for(let i=clues.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[clues[i],clues[j]]=[clues[j],clues[i]];}const marketValue=Math.max(100000,Number(currentCardMarketValue(card))||Number(card.value)||100000),buyMultiplier=.85+Math.random()*.30,price=Math.max(10000,Math.round(marketValue*buyMultiplier/10000)*10000);return {card,price,clues,revealed:[],selected:false,index};})};
  renderScoutMarket();
 }
 function scoutPeek(index){
@@ -683,7 +683,7 @@ function renderScoutMarket(){
   const card=item.card,clues=item.revealed.map(n=>'<div>• <b>'+item.clues[n].label+':</b> '+String(item.clues[n].value).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>').join('');
   const fee=SCOUT_BASE_FEES[scoutOffer.type];
   const exhausted=item.revealed.length>=item.clues.length;
-  return '<article class="scout-card '+(item.selected?'selected':'')+'"><div class="eyebrow">OPTION '+(i+1)+'</div><div class="mystery">???</div><div class="scout-market-hint"><span>MARKET VALUE</span><strong>'+formatUSD(currentCardMarketValue(card))+'</strong></div><div class="scout-clues">'+(clues||'<span class="muted">Identity hidden. Peek to reveal a random fact.</span>')+'</div><div class="muted" style="font-size:11px">'+item.revealed.length+'/'+item.clues.length+' facts revealed</div><div class="scout-actions"><button class="secondary" data-scout-peek="'+i+'" '+(exhausted?'disabled':'')+'>PEEK · '+formatUSD(fee)+'</button><button class="'+(item.selected?'primary':'secondary')+'" data-scout-select="'+i+'">'+(item.selected?'SELECTED ✓':'SELECT CARD')+'</button></div></article>';
+  return '<article class="scout-card '+(item.selected?'selected':'')+'"><div class="eyebrow">OPTION '+(i+1)+'</div><div class="mystery">???</div><div class="scout-market-hint"><span>MARKET PRICE</span><strong>'+formatUSD(item.price)+'</strong></div><div class="scout-clues">'+(clues||'<span class="muted">Identity hidden. Peek to reveal a random fact.</span>')+'</div><div class="muted" style="font-size:11px">'+item.revealed.length+'/'+item.clues.length+' facts revealed</div><div class="scout-actions"><button class="secondary" data-scout-peek="'+i+'" '+(exhausted?'disabled':'')+'>PEEK · '+formatUSD(fee)+'</button><button class="'+(item.selected?'primary':'secondary')+'" data-scout-select="'+i+'">'+(item.selected?'SELECTED ✓':'SELECT CARD')+'</button></div></article>';
  }).join('')+'</div><div class="scout-buybar"><span><b>'+count+'/'+scoutOffer.quantity+' selected</b> · '+scoutOffer.quantity+' card(s) required</span><button class="primary" id="scoutBuy" '+(count!==scoutOffer.quantity?'disabled':'')+'>BUY SELECTED CARDS</button></div>';
 }
 function openSelectionBox(type){
