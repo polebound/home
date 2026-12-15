@@ -65,7 +65,9 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 .selected-upgrade-card .upgrade-image{height:145px}
 .card .portrait img{display:block}
 .pack-photo-slot{position:absolute;right:0;top:0;width:48%;height:100%;opacity:.38;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 35%)}.pack-photo-slot img{width:100%;height:100%;object-fit:cover;display:block}.pack-photo-slot>span{height:100%;display:grid;place-items:center;color:#cbd5e1;font-size:9px;text-align:center;background:linear-gradient(120deg,#182332,#0b1018)}
-.shop-archive{margin-top:34px;padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#111b29,#0b111b)}.shop-archive .section-head{margin-top:0}.archive-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 24px}.archive-stats>div{padding:13px;background:#0a111b;border:1px solid #29394d;border-radius:10px}.archive-stats small{display:block;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:1px}.archive-stats b{display:block;font-size:23px;margin-top:4px}.archive-subhead{font-size:16px;margin:24px 0 12px}.archive-car-grid,.archive-driver-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}.archive-car{overflow:hidden;border:1px solid #304158;border-radius:12px;background:#111b29}.archive-car .archive-photo{height:125px;background:linear-gradient(120deg,#1c2a3b,#0b111b);overflow:hidden}.archive-car .archive-photo img{width:100%;height:100%;object-fit:cover}.archive-car .archive-info{padding:12px}.archive-car h4{margin:0 0 4px;font-size:15px}.archive-car p,.archive-driver p{margin:3px 0;color:var(--muted);font-size:12px}.archive-driver{padding:13px;border:1px solid #304158;border-radius:11px;background:#111b29}.archive-driver h4{margin:0 0 4px;font-size:14px}@media(max-width:650px){.archive-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-archive{padding:14px}}</style></head>
+.shop-archive{margin-top:34px;padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#111b29,#0b111b)}.shop-archive .section-head{margin-top:0}.archive-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 24px}.archive-stats>div{padding:13px;background:#0a111b;border:1px solid #29394d;border-radius:10px}.archive-stats small{display:block;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:1px}.archive-stats b{display:block;font-size:23px;margin-top:4px}.archive-subhead{font-size:16px;margin:24px 0 12px}.archive-car-grid,.archive-driver-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}.archive-car{overflow:hidden;border:1px solid #304158;border-radius:12px;background:#111b29}.archive-car .archive-photo{height:125px;background:linear-gradient(120deg,#1c2a3b,#0b111b);overflow:hidden}.archive-car .archive-photo img{width:100%;height:100%;object-fit:cover}.archive-car .archive-info{padding:12px}.archive-car h4{margin:0 0 4px;font-size:15px}.archive-car p,.archive-driver p{margin:3px 0;color:var(--muted);font-size:12px}.archive-driver{padding:13px;border:1px solid #304158;border-radius:11px;background:#111b29}.archive-driver h4{margin:0 0 4px;font-size:14px}@media(max-width:650px){.archive-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-archive{padding:14px}}
+.driver-market-ticker{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-4px 0 18px;padding:14px 17px;background:linear-gradient(110deg,#152638,#111a27);border:1px solid #38516b;border-radius:12px}.driver-market-ticker div{display:flex;flex-direction:column}.driver-market-ticker b{font-size:12px;letter-spacing:1.2px;color:#9ed8ff}.driver-market-ticker span,.driver-market-ticker small{font-size:11px;color:var(--muted)}.driver-market-ticker strong{font-size:11px;color:var(--mint);letter-spacing:.5px}.market-change{display:block;font-size:10px;margin-top:3px}.market-up{color:#8de0c1}.market-down{color:#ff8795}.market-flat{color:#a6b2c2}
+</style></head>
 <body>
 <header><div class="brand">POLE<span>BOUND</span></div><nav><button class="active" data-view="home">Home</button><button data-view="shop">Shop</button><button data-view="collection">Collection</button><button data-view="team">My Team</button><button data-view="upgrades">Upgrades</button><button data-view="database">Database</button></nav><div style="display:flex;align-items:center;gap:10px"><span class="secondary" id="accountButton" style="padding:10px 13px;border-radius:8px;font-size:11px;letter-spacing:1px">LOCAL SAVE</span><div class="credits">◈ <b id="credits">2,500</b></div></div></header>
 <main>
@@ -89,6 +91,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 </section>
 <section id="shop" class="hidden">
 <div class="section-head"><div><h2>Garage & personnel market</h2><p>Choose the exact item you want. No random result when you buy from the market.</p></div><b id="carMarketCount">DIRECT PURCHASES · HISTORICAL CARS LOADING</b></div>
+<div id="driverMarketTicker" class="driver-market-ticker"><div><b>DRIVER MARKET</b><span>Daily valuations linked to current F1 championship standings.</span></div><strong id="driverMarketStatus">CONNECTING TO F1 DATA…</strong><small>POLEBOUND estimates · Jolpica F1 data</small></div>
 <div class="shelf-tools"><input id="shopSearch" type="search" placeholder="Search drivers, cars, teams, principals…" aria-label="Search the market"><select id="shopYear" class="secondary" style="padding:10px"><option value="all">All years · all cards</option></select><select id="shopTeam" class="secondary" style="padding:10px"><option value="all">All teams · all cards</option></select><select id="shopSort" class="secondary" style="padding:10px"><option value="featured">Featured</option><option value="newest">Year: newest first</option><option value="oldest">Year: oldest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Overall rating</option></select></div>
 <div class="tabs" id="shopFilters"><button class="active" data-shopfilter="all">All</button><button data-shopfilter="Team">Teams</button><button data-shopfilter="Car">Cars</button><button data-shopfilter="Driver">Drivers</button><button data-shopfilter="Principal">Team principals</button><button data-shopfilter="Overall">Overall cards</button></div>
 <div id="shopGrid" class="cards"></div><div style="display:flex;justify-content:center;margin:18px 0"><button id="shopMore" class="secondary hidden" type="button">SHOW MORE ITEMS</button></div>
@@ -530,6 +533,30 @@ function cardHTML(c,mode='shelf'){
 function sellCard(uid){let i=state.owned.findIndex(c=>c.uid===uid);if(i<0)return;let c=state.owned[i];if(!confirm('Sell '+c.name+' for '+Math.round(c.value*.55)+' credits?'))return;state.credits+=Math.round(c.value*.55);state.owned.splice(i,1);Object.keys(state.lineup).forEach(k=>{if(state.lineup[k]===uid)state.lineup[k]=null});save();toast('Card sold. Credits added.')}
 let shopFilter='all',shopQuery='',shopSort='featured',shopYear='all',shopTeam='all',shopLimit=120;
 function marketPrice(c){const base=Number(c.value)||300;const multiplier=c.type==='Driver'?2.8:0.72;return Math.max(150,Math.round(base*multiplier));}
+function normalizeDriverName(name){return String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+async function refreshDriverMarket(){
+ const status=$('driverMarketStatus');if(status)status.textContent='CHECKING DAILY MARKET…';
+ const today=localDayKey();let market={date:'',snapshot:{},prices:{}};try{market=Object.assign(market,JSON.parse(localStorage.getItem('poleboundDriverMarket')||'{}'));}catch(e){}
+ if(market.date===today){applyDriverMarketPrices(market);if(status)status.textContent='UPDATED TODAY · '+today;return;}
+ try{
+  const response=await fetch('https://api.jolpi.ca/ergast/f1/current/driverstandings/?limit=100&format=json',{cache:'no-store'});if(!response.ok)throw new Error('F1 standings unavailable');
+  const payload=await response.json(),rows=payload?.MRData?.StandingsTable?.StandingsLists?.[0]?.DriverStandings||[];if(!rows.length)throw new Error('No current standings returned');
+  const nextSnapshot={},nextPrices={...market.prices};
+  for(const row of rows){
+   const name=[row.Driver?.givenName,row.Driver?.familyName].filter(Boolean).join(' '),key=normalizeDriverName(name),position=Number(row.position),points=Number(row.points)||0;if(!key||!position)continue;
+   const previous=market.snapshot?.[key],existing=market.prices?.[key],matching=DB.find(c=>c.type==='Driver'&&normalizeDriverName(c.name)===key);
+   const base=Number(existing?.base)||Number(matching?.value)||650,previousPrice=Number(existing?.price)||base;
+   let change=previous?((Number(previous.position)-position)*0.018+(points-Number(previous.points||0))*0.00045):((12-position)*0.004);
+   change=Math.max(-0.075,Math.min(0.075,change));const price=Math.max(180,Math.round(previousPrice*(1+change)));
+   nextSnapshot[key]={position,points,name};nextPrices[key]={base,price,change:price-previousPrice,position,points};
+  }
+  market={date:today,snapshot:nextSnapshot,prices:nextPrices,source:'Jolpica F1'};localStorage.setItem('poleboundDriverMarket',JSON.stringify(market));applyDriverMarketPrices(market);if(status)status.textContent='LIVE STANDINGS · UPDATED '+today;
+ }catch(error){console.warn('Driver market refresh failed:',error);applyDriverMarketPrices(market);if(status)status.textContent=market.date?'LAST UPDATE '+market.date+' · FEED OFFLINE':'F1 FEED UNAVAILABLE · BASE PRICES SHOWN';}
+}
+function applyDriverMarketPrices(market){
+ const apply=card=>{if(!card||card.type!=='Driver')return;const key=normalizeDriverName(card.name),entry=market.prices?.[key];if(!entry)return;card.value=Number(entry.price)||card.value;card.marketChange=Number(entry.change)||0;card.marketPosition=Number(entry.position)||null;};
+ DB.forEach(apply);state.owned.forEach(apply);state.teams.forEach(t=>(t.cards||[]).forEach(apply));renderShop();try{localStorage.setItem('gridGachaSave',JSON.stringify(state));}catch(e){}
+}
 function buyMarketItem(id){
   const c=DB.find(x=>x.id===id);if(!c)return toast('That market item is unavailable.');
   const price=marketPrice(c);if(state.credits<price)return toast('Not enough credits for '+c.name+'.');
@@ -540,7 +567,8 @@ function buyMarketItem(id){
 function shopCardHTML(c){
   const safe=String(c.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const price=marketPrice(c),tier=getTier(c);
-  return '<article class="card '+tier+'"><div class="tag">'+tier.toUpperCase()+' · '+String(c.type).toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+safe+' '+String(c.team||'')+' '+String(c.era||'')+' '+String(c.type)+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+safe+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="bottom"><span>◈ '+price.toLocaleString()+' CR</span><button data-action="buy-item" data-id="'+String(c.id)+'">BUY ITEM</button></div><div class="image-credit">Wikimedia Commons image search</div></article>';
+  const movement=c.type==='Driver'&&Number(c.marketChange)!==0?'<span class="market-change '+(c.marketChange>0?'market-up':'market-down')+'">'+(c.marketChange>0?'▲ +':'▼ ')+Math.abs(c.marketChange).toLocaleString()+' CR TODAY</span>':c.type==='Driver'?'<span class="market-change market-flat">— NO DAILY CHANGE</span>':'';
+return '<article class="card '+tier+'"><div class="tag">'+tier.toUpperCase()+' · '+String(c.type).toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+safe+' '+String(c.team||'')+' '+String(c.era||'')+' '+String(c.type)+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+safe+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="bottom"><span>◈ '+price.toLocaleString()+' CR</span><button data-action="buy-item" data-id="'+String(c.id)+'">BUY ITEM</button></div>'+movement+'<div class="image-credit">Wikimedia Commons image search</div></article>';
 }
 function renderShop(){
   if(!$('shopGrid'))return;
@@ -736,6 +764,6 @@ const imageObserver=new IntersectionObserver(entries=>{
 const baseRender=render;
 render=function(){try{baseRender();hydrateCommonsImages();}catch(error){console.error('POLEBOUND render error:',error);toast('A display error occurred. Refresh the page.');}};
 try{render();}catch(error){console.error('POLEBOUND startup error:',error);}
-loadHistoricalDatabase();
+loadHistoricalDatabase().then(()=>refreshDriverMarket());
 loadF1DBTechnicalArchive();
 </script></body></html>
