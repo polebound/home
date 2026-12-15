@@ -283,7 +283,7 @@ async function loadHistoricalDatabase(){
 
 async function loadF1DBTechnicalArchive(){
  const cacheKey='gridGachaF1DBTechnical_v7',cacheVersion='f1db-2026-chassis-season-map-v5';
- const addRows=rows=>{let added=0;for(const row of rows){if(!row?.name)continue;const existing=DB.find(c=>c.id===row.id||(c.type===row.type&&c.name.toLowerCase()===row.name.toLowerCase()));if(!existing){DB.push(row);added++;}else if(row.type==='Car'){existing.years=row.years||existing.years||[];existing.year=row.year||existing.year||null;existing.era=row.era||existing.era;existing.team=row.team||existing.team;existing.teams=row.teams||existing.teams||[];}}return added;};
+ const addRows=rows=>{let added=0;for(const row of rows){if(!row?.name)continue;if(row.type==='Car')row.directOnly=true;const existing=DB.find(c=>c.id===row.id||(c.type===row.type&&c.name.toLowerCase()===row.name.toLowerCase()));if(!existing){DB.push(row);added++;}else if(row.type==='Car'){existing.directOnly=true;existing.years=row.years||existing.years||[];existing.year=row.year||existing.year||null;existing.era=row.era||existing.era;existing.team=row.team||existing.team;existing.teams=row.teams||existing.teams||[];}}return added;};
  const buildRows=data=>{
   const constructors=data.constructors||[],engineManufacturers=data.engineManufacturers||[];
   const constructorNames=Object.fromEntries(constructors.map(x=>[x.id,x.name||x.fullName||x.id]));
@@ -463,7 +463,7 @@ function openSelectionBox(type){
   const prices={Driver:250,Car:300,Team:220,Principal:180,Overall:120};
   const cost=prices[type];if(!cost)return;
   if(state.credits<cost)return toast('Not enough credits. Sell cards to earn more.');
-  const pool=DB.filter(c=>c.type===type);if(!pool.length)return toast('No '+type.toLowerCase()+' cards are available yet.');
+  const pool=DB.filter(c=>c.type===type&&!c.directOnly);if(!pool.length)return toast('No '+type.toLowerCase()+' cards are available yet.');
   state.credits-=cost;
   const tier=rollTier(STANDARD_PACK_RATES);
   let candidates=pool.filter(c=>getTier(c)===tier);
@@ -473,7 +473,7 @@ function openSelectionBox(type){
   state.owned.unshift(copy);state.daily.missions.packs++;save();
   $('pullCards').innerHTML=cardHTML(copy,'reveal');$('pullModal').classList.remove('hidden');hydrateCommonsImages();
 }
-function openPack(kind){const cost={starter:500,premium:1000,legend:2000}[kind];if(!cost)return;if(state.credits<cost)return toast('Not enough credits. Sell cards to earn more.');state.credits-=cost;const rates=PACK_RATES[kind],pulls=[];for(let i=0;i<3;i++){const tier=rollTier(rates);let pool=DB.filter(c=>getTier(c)===tier);if(!pool.length){const fallback={Legendary:'Epic',Epic:'Rare',Rare:'Common',Common:'Common'}[tier];pool=DB.filter(c=>getTier(c)===fallback);}if(!pool.length)pool=DB;const card=choose(pool);const copy={...card,rarity:card.type==='Driver'?({Common:'R',Rare:'SR',Epic:'SSR',Legendary:'UR'}[getTier(card)]):tier,uid:crypto.randomUUID()};state.owned.unshift(copy);pulls.push(copy);}state.daily.missions.packs++;save();$('pullCards').innerHTML=pulls.map(c=>cardHTML(c,'reveal')).join('');$('pullModal').classList.remove('hidden');hydrateCommonsImages();}
+function openPack(kind){const cost={starter:500,premium:1000,legend:2000}[kind];if(!cost)return;if(state.credits<cost)return toast('Not enough credits. Sell cards to earn more.');state.credits-=cost;const rates=PACK_RATES[kind],pulls=[];for(let i=0;i<3;i++){const tier=rollTier(rates);let pool=DB.filter(c=>!c.directOnly&&getTier(c)===tier);if(!pool.length){const fallback={Legendary:'Epic',Epic:'Rare',Rare:'Common',Common:'Common'}[tier];pool=DB.filter(c=>!c.directOnly&&getTier(c)===fallback);}if(!pool.length)pool=DB.filter(c=>!c.directOnly);const card=choose(pool);const copy={...card,rarity:card.type==='Driver'?({Common:'R',Rare:'SR',Epic:'SSR',Legendary:'UR'}[getTier(card)]):tier,uid:crypto.randomUUID()};state.owned.unshift(copy);pulls.push(copy);}state.daily.missions.packs++;save();$('pullCards').innerHTML=pulls.map(c=>cardHTML(c,'reveal')).join('');$('pullModal').classList.remove('hidden');hydrateCommonsImages();}
 function closePulls(){$('pullModal').classList.add('hidden');}
 function cardHTML(c,mode='shelf'){
   let action='';
