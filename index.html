@@ -56,7 +56,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 .google-g{font-size:21px;font-weight:800;font-family:Arial,sans-serif;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75%);color:transparent;background-clip:text;-webkit-background-clip:text}
 .upgrade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:16px 0}.upgrade-part{background:#101824;border:1px solid #34465d;border-radius:12px;padding:14px}.upgrade-part h3{margin:0 0 5px;font-size:14px}.upgrade-part p{margin:4px 0;color:var(--muted);font-size:12px}.part-bar{height:7px;background:#293547;border-radius:8px;overflow:hidden;margin:9px 0}.part-bar span{display:block;height:100%;background:linear-gradient(90deg,#8de0c1,#f3cb76,#f12b48)}.part-stats{display:flex;justify-content:space-between;font-size:11px;color:#c5d0de}</style></head>
 <body>
-<header><div class="brand">GRID<span>GACHA</span></div><nav><button class="active" data-view="home">Home</button><button data-view="collection">Collection</button><button data-view="team">My Team</button><button data-view="database">Database</button></nav><div style="display:flex;align-items:center;gap:10px"><span class="secondary" id="accountButton" style="padding:10px 13px;border-radius:8px;font-size:11px;letter-spacing:1px">LOCAL SAVE</span><div class="credits">◈ <b id="credits">2,500</b></div></div></header>
+<header><div class="brand">GRID<span>GACHA</span></div><nav><button class="active" data-view="home">Home</button><button data-view="shop">Shop</button><button data-view="collection">Collection</button><button data-view="team">My Team</button><button data-view="database">Database</button></nav><div style="display:flex;align-items:center;gap:10px"><span class="secondary" id="accountButton" style="padding:10px 13px;border-radius:8px;font-size:11px;letter-spacing:1px">LOCAL SAVE</span><div class="credits">◈ <b id="credits">2,500</b></div></div></header>
 <main>
 <section id="home">
 <div class="hero"><div class="hero-main"><div class="eyebrow">The racing collection game</div><h1>BUILD YOUR<br>LEGACY.</h1><p>Collect legendary drivers, iconic cars and constructors from across Formula racing history. Find your favourites. Build your ultimate lineup.</p><button class="primary" onclick="document.getElementById('packs-section').scrollIntoView({behavior:'smooth'})">OPEN A PACK ↗</button></div><div class="hero-side"><div><div class="eyebrow">YOUR GARAGE</div><div class="stat" id="ownedStat">0 <span class="muted">CARDS</span></div><p class="muted">Every era. Every legend. Your collection.</p></div><div class="rowline"><span class="muted">Teams assembled</span><b id="teamStat">0</b></div><div class="rowline"><span class="muted">Collection value</span><b id="valueStat">0 CR</b></div></div></div>
@@ -65,6 +65,13 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 <div class="pack" style="--glow:#8bc7ff2b"><div><div class="eyebrow">PREMIUM SERIES</div><h3>Race Winners</h3><p class="muted">Common 35% · Rare 40% · Epic 20% · Legendary 5%.</p></div><div><div class="price">1,000 CR</div><button class="primary" data-pack="premium">OPEN PACK</button></div></div>
 <div class="pack" style="--glow:#f4c96b33"><div><div class="eyebrow">LEGENDS SERIES</div><h3>Hall of Fame</h3><p class="muted">Common 15% · Rare 35% · Epic 35% · Legendary 15%.</p></div><div><div class="price">2,000 CR</div><button class="primary" data-pack="legend">OPEN PACK</button></div></div></div>
 <div class="section-head"><div><h2>Recently collected</h2><p>Your latest pulls.</p></div><button class="quiet" onclick="showView('collection')">VIEW ALL →</button></div><div id="recentCards" class="cards"><div class="empty">Your next legend is waiting.</div></div>
+</section>
+<section id="shop" class="hidden">
+<div class="section-head"><div><h2>Garage & personnel market</h2><p>Choose the exact item you want. No random result when you buy from the market.</p></div><b>DIRECT PURCHASES</b></div>
+<div class="shelf-tools"><input id="shopSearch" type="search" placeholder="Search drivers, cars, teams, principals…" aria-label="Search the market"><select id="shopSort" class="secondary" style="padding:10px"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Overall rating</option></select></div>
+<div class="tabs" id="shopFilters"><button class="active" data-shopfilter="all">All</button><button data-shopfilter="Team">Teams</button><button data-shopfilter="Car">Cars</button><button data-shopfilter="Driver">Drivers</button><button data-shopfilter="Principal">Team principals</button><button data-shopfilter="Overall">Overall cards</button></div>
+<div id="shopGrid" class="cards"></div>
+<p class="note">Market prices are fixed before purchase and paid with in-game credits. Every purchase adds the exact displayed item to your collection. Historical photos are loaded from Wikimedia Commons where available; each image links to its source and licence details.</p>
 </section>
 <section id="collection" class="hidden"><div class="section-head"><div><h2>Card shelf</h2><p>Manage your collection. Sell cards for virtual credits.</p></div><b id="collectionCount">0 cards</b></div><div class="shelf-tools"><input id="shelfSearch" type="search" placeholder="Search drivers, cars or teams…" aria-label="Search your card collection"><span class="muted" style="font-size:12px">Find a card in your garage</span></div><div class="tabs" id="filters"><button class="active" data-filter="all">All</button><button data-filter="Driver">Drivers</button><button data-filter="Car">Cars</button><button data-filter="Team">Teams</button></div><div id="shelf" class="cards"><div class="empty">No cards yet. Open a pack to start collecting.</div></div></section>
 <section id="database" class="hidden">
@@ -113,7 +120,19 @@ const DB=[
 {id:'t3',name:'Mercedes',type:'Team',era:'1954–present',team:'Germany',rarity:'SSR',value:1100,number:'8'},
 {id:'t4',name:'Red Bull Racing',type:'Team',era:'2005–present',team:'Austria',rarity:'SSR',value:1200,number:'6'},
 {id:'t5',name:'Williams Racing',type:'Team',era:'1977–present',team:'United Kingdom',rarity:'SR',value:750,number:'9'},
-{id:'t6',name:'Lotus',type:'Team',era:'1958–1994',team:'United Kingdom',rarity:'SR',value:700,number:'7'}
+{id:'t6',name:'Lotus',type:'Team',era:'1958–1994',team:'United Kingdom',rarity:'SR',value:700,number:'7'},
+{id:'p1',name:'Jean Todt',type:'Principal',era:'1993–2007',team:'Ferrari',rarity:'UR',value:1250,number:'TP'},
+{id:'p2',name:'Ron Dennis',type:'Principal',era:'1980–2009',team:'McLaren',rarity:'SSR',value:1000,number:'TP'},
+{id:'p3',name:'Frank Williams',type:'Principal',era:'1977–2013',team:'Williams',rarity:'UR',value:1200,number:'TP'},
+{id:'p4',name:'Toto Wolff',type:'Principal',era:'2013–present',team:'Mercedes',rarity:'SSR',value:950,number:'TP'},
+{id:'p5',name:'Christian Horner',type:'Principal',era:'2005–2025',team:'Red Bull Racing',rarity:'SSR',value:950,number:'TP'},
+{id:'p6',name:'Andrea Stella',type:'Principal',era:'2023–present',team:'McLaren',rarity:'SR',value:750,number:'TP'},
+{id:'p7',name:'Fred Vasseur',type:'Principal',era:'2023–present',team:'Ferrari',rarity:'SR',value:750,number:'TP'},
+{id:'p8',name:'Flavio Briatore',type:'Principal',era:'1990s–2000s; 2024–present',team:'Benetton / Renault / Alpine',rarity:'SR',value:700,number:'TP'},
+{id:'o1',name:'Legendary Overall 99',type:'Overall',era:'Hall of Fame rating card',team:'All teams',rarity:'UR',value:1500,number:'99'},
+{id:'o2',name:'Elite Overall 95',type:'Overall',era:'Elite rating card',team:'All teams',rarity:'SSR',value:1100,number:'95'},
+{id:'o3',name:'Pro Overall 90',type:'Overall',era:'Pro rating card',team:'All teams',rarity:'SR',value:750,number:'90'},
+{id:'o4',name:'Rookie Overall 80',type:'Overall',era:'Rookie rating card',team:'All teams',rarity:'R',value:400,number:'80'}
 ];
 
 let databaseFilter='all',databaseQuery='',databaseLimit=60;
@@ -260,7 +279,7 @@ document.querySelectorAll('#databaseFilters button').forEach(b=>b.onclick=()=>{d
 let state;try{state=JSON.parse(localStorage.getItem('gridGachaSave')||'null')}catch(error){console.warn('Could not read local save:',error);state=null}if(!state||typeof state!=='object'||Array.isArray(state))state={credits:2500,owned:[],teams:[],lineup:{team:null,driver1:null,driver2:null,car:null}};if(!Number.isFinite(Number(state.credits)))state.credits=2500;
 state.owned=Array.isArray(state.owned)?state.owned:[];
 state.teams=Array.isArray(state.teams)?state.teams:[];
-state.lineup=state.lineup||{team:null,driver1:null,driver2:null,car:null};
+state.lineup=Object.assign({team:null,driver1:null,driver2:null,car:null,principal:null},state.lineup||{});
 const PARTS=[
 {name:'Internal Combustion Engine',key:'ice',group:'Power Unit',gain:5,cost:650,wear:7},
 {name:'Turbocharger',key:'turbo',group:'Power Unit',gain:4,cost:550,wear:6},
@@ -295,7 +314,8 @@ document.addEventListener('click',event=>{
   const button=event.target.closest('[data-action]');
   if(!button)return;
   const action=button.dataset.action;
-  if(action==='sell-card')sellCard(button.dataset.uid);
+  if(action==='buy-item')buyMarketItem(button.dataset.id);
+  else if(action==='sell-card')sellCard(button.dataset.uid);
   else if(action==='add-team')selectForTeam(button.dataset.uid);
   else if(action==='sell-saved')sellSaved(button.dataset.teamId);
   else if(action==='race-results')showRaceResults(button.dataset.season,button.dataset.round);
@@ -326,14 +346,42 @@ function cardHTML(c,mode='shelf'){
   return '<article class="card '+tier+(mode==='reveal'?' pull-card':'')+'"><div class="tag">'+tier.toUpperCase()+' · '+c.type.toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+cardName+' '+c.type+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+cardName+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="image-credit">Photo search: Wikimedia Commons</div><div class="bottom"><span>◈ '+c.value+' CR</span>'+action+'</div></article>';
 }
 function sellCard(uid){let i=state.owned.findIndex(c=>c.uid===uid);if(i<0)return;let c=state.owned[i];if(!confirm('Sell '+c.name+' for '+Math.round(c.value*.55)+' credits?'))return;state.credits+=Math.round(c.value*.55);state.owned.splice(i,1);Object.keys(state.lineup).forEach(k=>{if(state.lineup[k]===uid)state.lineup[k]=null});save();toast('Card sold. Credits added.')}
+let shopFilter='all',shopQuery='',shopSort='featured';
+function marketPrice(c){return Math.max(150,Math.round((Number(c.value)||300)*0.72));}
+function buyMarketItem(id){
+  const c=DB.find(x=>x.id===id);if(!c)return toast('That market item is unavailable.');
+  const price=marketPrice(c);if(state.credits<price)return toast('Not enough credits for '+c.name+'.');
+  state.credits-=price;const copy={...c,uid:crypto.randomUUID(),rarity:c.rarity||'R'};
+  state.owned.unshift(copy);save();toast(c.name+' purchased and added to your collection.');
+  showView('collection');
+}
+function shopCardHTML(c){
+  const safe=String(c.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const price=marketPrice(c),tier=getTier(c);
+  return '<article class="card '+tier+'"><div class="tag">'+tier.toUpperCase()+' · '+String(c.type).toUpperCase()+'</div><div class="portrait"><span class="photo-loading" data-commons-search="'+safe+' '+String(c.type)+' Formula One">'+String(c.number||'F1')+'</span></div><h3>'+safe+'</h3><small>'+String(c.era||'')+' · '+String(c.team||'')+'</small><div class="bottom"><span>◈ '+price.toLocaleString()+' CR</span><button data-action="buy-item" data-id="'+String(c.id)+'">BUY ITEM</button></div><div class="image-credit">Wikimedia Commons image search</div></article>';
+}
+function renderShop(){
+  if(!$('shopGrid'))return;
+  let items=DB.filter(c=>['Team','Car','Driver','Principal','Overall'].includes(c.type));
+  if(shopFilter!=='all')items=items.filter(c=>c.type===shopFilter);
+  if(shopQuery)items=items.filter(c=>(c.name+' '+c.team+' '+c.era+' '+c.type).toLowerCase().includes(shopQuery));
+  if(shopSort==='low')items.sort((a,b)=>marketPrice(a)-marketPrice(b));
+  else if(shopSort==='high')items.sort((a,b)=>marketPrice(b)-marketPrice(a));
+  else if(shopSort==='rating')items.sort((a,b)=>Number(b.number)-Number(a.number));
+  $('shopGrid').innerHTML=items.map(shopCardHTML).join('')||'<div class="empty">No matching market items.</div>';
+}
+$('shopSearch').addEventListener('input',e=>{shopQuery=e.target.value.toLowerCase();renderShop();hydrateCommonsImages();});
+$('shopSort').addEventListener('change',e=>{shopSort=e.target.value;renderShop();hydrateCommonsImages();});
+document.querySelectorAll('#shopFilters button').forEach(b=>b.onclick=()=>{shopFilter=b.dataset.shopfilter;document.querySelectorAll('#shopFilters button').forEach(x=>x.classList.toggle('active',x===b));renderShop();hydrateCommonsImages();});
 let filter='all',shelfQuery='';$('shelfSearch').addEventListener('input',e=>{shelfQuery=e.target.value.toLowerCase();render()});document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('active',x===b));render()});
-function selectForTeam(uid){let c=state.owned.find(x=>x.uid===uid);if(!c)return;let key={Team:'team',Driver:!state.lineup.driver1?'driver1':'driver2',Car:'car'}[c.type];if(!key)return;if(c.type==='Driver'&&state.lineup.driver1&&state.lineup.driver2)return toast('Both driver slots are full.');if(c.type!=='Driver'&&state.lineup[key])return toast('That slot is already full.');state.lineup[key]=uid;save();toast(c.name+' added to lineup.')}
-function clearTeam(){state.lineup={team:null,driver1:null,driver2:null,car:null};save()}
+function selectForTeam(uid){let c=state.owned.find(x=>x.uid===uid);if(!c)return;let key={Team:'team',Driver:!state.lineup.driver1?'driver1':'driver2',Car:'car',Principal:'principal'}[c.type];if(!key)return;if(c.type==='Driver'&&state.lineup.driver1&&state.lineup.driver2)return toast('Both driver slots are full.');if(c.type!=='Driver'&&state.lineup[key])return toast('That slot is already full.');state.lineup[key]=uid;save();toast(c.name+' added to lineup.')}
+function clearTeam(){state.lineup={team:null,driver1:null,driver2:null,car:null,principal:null};save()}
 function lineupCards(){return Object.entries(state.lineup).map(([k,uid])=>({k,c:state.owned.find(x=>x.uid===uid)}))}
-function saveTeam(){let entries=lineupCards();if(entries.some(x=>!x.c))return toast('Fill all four slots first.');state.teams.push({id:crypto.randomUUID(),cards:entries.map(x=>x.c),value:entries.reduce((s,x)=>s+x.c.value,0)});state.lineup={team:null,driver1:null,driver2:null,car:null};save();toast('Your team has been saved!')}
-function sellTeam(){let entries=lineupCards();if(entries.some(x=>!x.c))return toast('Fill all four slots first.');let value=Math.round(entries.reduce((s,x)=>s+x.c.value,0)*1.25*.55);if(!confirm('Sell the complete team for '+value+' credits? The four cards will be removed.'))return;let ids=entries.map(x=>x.c.uid);state.owned=state.owned.filter(c=>!ids.includes(c.uid));state.credits+=value;state.lineup={team:null,driver1:null,driver2:null,car:null};save();toast('Complete team sold.')}
+function saveTeam(){let entries=lineupCards();if(entries.some(x=>!x.c))return toast('Fill all four slots first.');state.teams.push({id:crypto.randomUUID(),cards:entries.map(x=>x.c),value:entries.reduce((s,x)=>s+x.c.value,0)});state.lineup={team:null,driver1:null,driver2:null,car:null,principal:null};save();toast('Your team has been saved!')}
+function sellTeam(){let entries=lineupCards();if(entries.some(x=>!x.c))return toast('Fill all four slots first.');let value=Math.round(entries.reduce((s,x)=>s+x.c.value,0)*1.25*.55);if(!confirm('Sell the complete team for '+value+' credits? The four cards will be removed.'))return;let ids=entries.map(x=>x.c.uid);state.owned=state.owned.filter(c=>!ids.includes(c.uid));state.credits+=value;state.lineup={team:null,driver1:null,driver2:null,car:null,principal:null};save();toast('Complete team sold.')}
 function sellSaved(id){let i=state.teams.findIndex(t=>t.id===id);if(i<0)return;let t=state.teams[i],v=Math.round(t.value*1.25*.55);if(!confirm('Sell saved team for '+v+' credits?'))return;state.credits+=v;state.teams.splice(i,1);save()}
 function render(){
+  renderShop();
   $('credits').textContent=state.credits.toLocaleString();
   $('ownedStat').innerHTML=state.owned.length+' <span class="muted">CARDS</span>';
   $('teamStat').textContent=state.teams.length;
@@ -342,7 +390,7 @@ function render(){
   $('recentCards').innerHTML=state.owned.length?state.owned.slice(0,3).map(c=>cardHTML(c,'recent')).join(''):'<div class="empty">Your next legend is waiting.</div>';
   $('shelf').innerHTML=state.owned.filter(c=>(filter==='all'||c.type===filter)&&(!shelfQuery||(c.name+' '+c.team+' '+c.era).toLowerCase().includes(shelfQuery))).map(c=>cardHTML(c)).join('')||'<div class="empty">No cards in this category.</div>';
   $('teamCards').innerHTML=state.owned.map(c=>cardHTML(c,'team')).join('')||'<div class="empty">Collect cards to build your lineup.</div>';
-  $('teamSlots').innerHTML=[['team','CONSTRUCTOR'],['driver1','DRIVER 1'],['driver2','DRIVER 2'],['car','CAR']].map(([k,label])=>{let c=state.owned.find(x=>x.uid===state.lineup[k]);return '<div class="slot">'+label+'<strong>'+(c?c.name:'EMPTY')+'</strong></div>';}).join('');
+  $('teamSlots').innerHTML=[['team','CONSTRUCTOR'],['driver1','DRIVER 1'],['driver2','DRIVER 2'],['car','CAR'],['principal','TEAM PRINCIPAL']].map(([k,label])=>{let c=state.owned.find(x=>x.uid===state.lineup[k]);return '<div class="slot">'+label+'<strong>'+(c?c.name:'EMPTY')+'</strong></div>';}).join('');
   $('lineupValue').textContent=lineupCards().reduce((s,x)=>s+(x.c?.value||0),0)+' CR';
   $('savedTeams').innerHTML=state.teams.map(t=>'<div class="panel" style="margin-bottom:10px"><b>'+t.cards.map(c=>c.name).join(' · ')+'</b><div class="rowline"><span class="muted">Complete team value: '+t.value+' CR</span><button class="secondary" data-action="sell-saved" data-team-id="'+t.id+'">SELL TEAM</button></div></div>').join('')||'<div class="empty">No saved teams yet.</div>';
   renderUpgradePackage();
