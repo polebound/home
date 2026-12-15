@@ -137,10 +137,11 @@ async function loadHistoricalDatabase(){
       for(const item of list){
         const id=type==='Driver'?item.driverId:type==='Team'?item.constructorId:item.circuitId;
         if(DB.some(card=>card.id==='hist-'+type.toLowerCase()+'-'+id))continue;
-        const name=type==='Driver'?[item.givenName,item.familyName].filter(Boolean).join(' '):type==='Team'?item.name:item.circuitName;
+        let name=type==='Driver'?[item.givenName,item.familyName].filter(Boolean).join(' '):type==='Team'?item.name:item.circuitName;
+        if(type==='Team'&&id==='hrt')name='HRT (Hispania Racing Team)';
         if(!name)continue;
         const location=item.Location?.country||item.nationality||'Formula 1';
-        DB.push({id:'hist-'+type.toLowerCase()+'-'+id,name,type,era:type==='Driver'?'F1 historical entrant':type==='Team'?'F1 constructor':'Grand Prix circuit',team:location,rarity:type==='Circuit'?'R':'SR',value:type==='Driver'?420:type==='Team'?500:300,number:type==='Driver'?(item.permanentNumber||'F1'):type==='Team'?'TEAM':'GP',externalUrl:item.url||''});
+        DB.push({id:'hist-'+type.toLowerCase()+'-'+id,name,type,era:type==='Driver'?(item.dateOfBirth||'F1 historical entrant'):type==='Team'?'F1 constructor':'Grand Prix circuit',team:type==='Driver'?(item.nationality||location):location,rarity:type==='Circuit'?'R':'SR',value:type==='Driver'?420:type==='Team'?500:300,number:type==='Driver'?(item.permanentNumber||'F1'):type==='Team'?'TEAM':'GP',externalUrl:item.url||''});
       }
     }catch(error){console.warn('Could not load historical '+type+' data',error);}
   }
@@ -157,7 +158,7 @@ function renderDatabase(){
   hydrateCommonsImages();
 }
 function showMoreDatabase(){databaseLimit+=60;renderDatabase();}
-$('databaseSearch').addEventListener('input',e=>{databaseQuery=e.target.value.toLowerCase();databaseLimit=60;renderDatabase();});
+document.getElementById('databaseSearch').addEventListener('input',e=>{databaseQuery=e.target.value.toLowerCase();databaseLimit=60;renderDatabase();});
 document.querySelectorAll('#databaseFilters button').forEach(b=>b.onclick=()=>{databaseFilter=b.dataset.dbfilter;databaseLimit=60;document.querySelectorAll('#databaseFilters button').forEach(x=>x.classList.toggle('active',x===b));renderDatabase();});
 
 let state=JSON.parse(localStorage.getItem('gridGachaSave')||'null')||{credits:2500,owned:[],teams:[],lineup:{team:null,driver1:null,driver2:null,car:null}};
