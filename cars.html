@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F1 Car Archive — Grid Gacha</title>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#141e2b;--line:#304158;--muted:#a6b2c2;--red:#ef2948;--white:#f4f6f8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#273b5580,transparent 38%),var(--bg);color:var(--white);font:15px/1.55 Inter,system-ui,sans-serif}header{padding:18px clamp(18px,5vw,70px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#080d16eF;position:sticky;top:0}a{color:#c8d8ed}.brand{font-size:21px;font-weight:950;letter-spacing:-1px}.brand span{color:var(--red)}main{max-width:1180px;margin:auto;padding:32px 20px 70px}.eyebrow{color:#ff7185;font-size:11px;font-weight:900;letter-spacing:2px}.intro{padding:28px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(130deg,#1a293b,#121a27)}h1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-2px;margin:10px 0}.muted{color:var(--muted)}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:24px 0}.toolbar label{font-size:12px;font-weight:800;color:var(--muted)}select{background:#111b29;border:1px solid #465b75;color:white;border-radius:9px;padding:12px 15px;font:inherit;min-width:150px}.status{font-size:12px;color:var(--muted)}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat,.team{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}.stat b{display:block;font-size:24px}.section-title{margin:30px 0 12px;font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.car{background:linear-gradient(145deg,#1b2a3c,#111925);border:1px solid #344960;border-radius:14px;padding:17px}.car h3{margin:5px 0 3px;font-size:19px}.car .meta{color:var(--muted);font-size:12px}.car .tag{font-size:10px;letter-spacing:1.3px;color:#ff8192;font-weight:900}.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.team h3{margin:0 0 9px}.team p{margin:5px 0;font-size:13px}.empty{border:1px dashed #46566b;border-radius:12px;padding:24px;color:var(--muted)}footer{margin-top:35px;padding-top:15px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}@media(max-width:600px){.summary{grid-template-columns:1fr}.intro{padding:22px}}
+</style></head><body>
+<header><div class="brand">GRID<span>GACHA</span> · F1 CAR ARCHIVE</div><a href="index.html">← Back to main site</a></header>
+<main><section class="intro"><div class="eyebrow">FORMULA ONE · SEASON-BY-SEASON RECORD</div><h1>Every era.<br>Every grid.</h1><p class="muted">Choose a championship year to explore the cars and constructors entered that season, alongside the drivers who raced in that era. This is a separate, read-only historical reference and does not connect to cards, purchases, credits, or collections.</p></section>
+<div class="toolbar"><label for="year">SELECT SEASON</label><select id="year" disabled><option>Loading seasons…</option></select><span id="status" class="status">Loading historical data…</span></div>
+<div class="summary"><div class="stat"><span class="muted">SEASON</span><b id="seasonLabel">—</b></div><div class="stat"><span class="muted">CONSTRUCTORS</span><b id="teamCount">—</b></div><div class="stat"><span class="muted">DRIVERS</span><b id="driverCount">—</b></div></div>
+<h2 class="section-title">Cars and constructors</h2><div id="cars" class="grid"><div class="empty">Preparing the archive…</div></div>
+<h2 class="section-title">Drivers on the grid</h2><div id="drivers" class="teams"><div class="empty">Waiting for season data…</div></div>
+<footer>Historical data: <a href="https://github.com/f1db/f1db">F1DB</a> and <a href="https://github.com/jolpica/jolpica-f1">Jolpica-F1</a>. F1DB data is distributed under its published open-data licence; attribution and licence details are available in the source repository. Photos are intentionally omitted rather than showing mismatched car images.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let seasonsData=[],constructors=[],chassis=[],driverCache=new Map();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function getJSON(url){const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status+' from '+url);return r.json()}
+async function load(){
+ try{
+  const rel=await getJSON('https://api.github.com/repos/f1db/f1db/releases/latest');
+  const asset=rel.assets?.find(a=>a.name==='f1db-json-single.zip');
+  if(!asset)throw Error('F1DB data archive not found');
+  const zipResponse=await fetch('https://github.com/f1db/f1db/releases/latest/download/f1db-json-single.zip');if(!zipResponse.ok)throw Error('Could not download F1DB archive');
+  const jszip=await new Promise((resolve,reject)=>{if(window.JSZip)return resolve(window.JSZip);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';s.onload=()=>resolve(window.JSZip);s.onerror=reject;document.head.appendChild(s)});
+  const zip=await jszip.loadAsync(await zipResponse.arrayBuffer());let data=null;
+  for(const [path,file] of Object.entries(zip.files)){if(file.dir||!path.toLowerCase().endsWith('.json'))continue;if(!path.toLowerCase().endsWith('f1db.json')&&!path.toLowerCase().endsWith('f1db-single.json'))continue;try{const d=JSON.parse(await file.async('string'));if(Array.isArray(d.seasons)&&Array.isArray(d.chassis)){data=d;break}}catch(e){}}
+  if(!data){for(const file of Object.values(zip.files)){if(file.dir||!file.name.toLowerCase().endsWith('.json'))continue;try{const d=JSON.parse(await file.async('string'));if(Array.isArray(d.seasons)&&Array.isArray(d.chassis)){data=d;break}}catch(e){}}}
+  if(!data)throw Error('The archive format did not contain the expected season and chassis records');
+  seasonsData=data.seasons||[];constructors=data.constructors||[];chassis=data.chassis||[];
+  const years=seasonsData.map(s=>Number(s.year)).filter(Boolean).sort((a,b)=>b-a);
+  $('year').innerHTML=years.map(y=>'<option value="'+y+'">'+y+'</option>').join('');$('year').disabled=false;$('status').textContent=chassis.length.toLocaleString()+' chassis records indexed · '+years.length+' seasons';await renderYear(years[0]);
+ }catch(e){$('status').textContent='Archive load failed: '+e.message;$('cars').innerHTML='<div class="empty">The historical archive could not load. Refresh to retry, or use the source link below.</div>'}
+}
+function nameOfConstructor(id){const c=constructors.find(x=>x.id===id);return c?.name||c?.fullName||id||'Unknown constructor'}
+async function renderYear(year){
+ $('seasonLabel').textContent=year;$('cars').innerHTML='<div class="empty">Loading cars and grid…</div>';$('drivers').innerHTML='<div class="empty">Loading drivers…</div>';
+ const season=seasonsData.find(s=>Number(s.year)===Number(year));const entries=[];
+ for(const entrant of season?.entrants||[])for(const entry of entrant.constructors||[]){const team=nameOfConstructor(entry.constructorId);for(const item of entry.chassis||[]){const cid=item.chassisId||item.id;const record=chassis.find(c=>c.id===cid);entries.push({name:record?.fullName||record?.name||cid||'Chassis not listed',team,engine:record?.engine?.engineManufacturerId||record?.engineManufacturerId||''})}}
+ const unique=[...new Map(entries.map(x=>[x.team+'|'+x.name,x])).values()].sort((a,b)=>a.team.localeCompare(b.team)||a.name.localeCompare(b.name));
+ $('cars').innerHTML=unique.length?unique.map(c=>'<article class="car"><div class="tag">SEASON '+year+'</div><h3>'+esc(c.name)+'</h3><div class="meta">'+esc(c.team)+'</div>'+(c.engine?'<p class="meta">Engine reference: '+esc(c.engine)+'</p>':'')+'</article>').join(''):'<div class="empty">No chassis records were indexed for this season.</div>';
+ $('teamCount').textContent=new Set(unique.map(x=>x.team)).size;
+ try{
+  let data=driverCache.get(year);if(!data){const [dr,co]=await Promise.all([getJSON('https://api.jolpi.ca/ergast/f1/'+year+'/drivers/?limit=100&format=json'),getJSON('https://api.jolpi.ca/ergast/f1/'+year+'/constructors/?limit=100&format=json')]);data={drivers:dr.MRData.DriverTable.Drivers||[],teams:co.MRData.ConstructorTable.Constructors||[]};driverCache.set(year,data)}
+  const driverTeams=await Promise.all(data.drivers.map(async d=>{try{const r=await getJSON('https://api.jolpi.ca/ergast/f1/'+year+'/drivers/'+d.driverId+'/constructors/?limit=100&format=json');return {driver:d,teams:r.MRData.ConstructorTable.Constructors||[]}}catch(e){return {driver:d,teams:[]}}}));
+  $('driverCount').textContent=data.drivers.length;$('drivers').innerHTML=driverTeams.length?driverTeams.map(x=>'<article class="team"><h3>'+esc([x.driver.givenName,x.driver.familyName].join(' '))+'</h3><p class="muted">'+esc(x.driver.nationality||'')+(x.driver.permanentNumber?' · #'+esc(x.driver.permanentNumber):'')+'</p><p>Constructor: <b>'+esc(x.teams.map(t=>t.name).join(', ')||'Season entrant')+'</b></p></article>').join(''):'<div class="empty">No driver entries found for this year.</div>';
+ }catch(e){$('driverCount').textContent='—';$('drivers').innerHTML='<div class="empty">Driver list unavailable for this season. '+esc(e.message)+'</div>'}
+ if(!unique.length)$('teamCount').textContent='0';
+}
+$('year').addEventListener('change',e=>renderYear(e.target.value));load();
+</script></body></html>
