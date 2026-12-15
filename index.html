@@ -48,6 +48,12 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 @keyframes pullIn{from{opacity:0;transform:translateY(30px) scale(.88) rotateY(12deg)}to{opacity:1;transform:none}}
 #pullModal .account-box{max-height:90vh;overflow:auto}
 @media(max-width:650px){#pullCards.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#pullModal .account-box{padding:15px}}
+
+.google-account{max-width:430px;text-align:center}
+.google-account .eyebrow{text-align:left}
+.google-signin{width:100%;display:flex;justify-content:center;align-items:center;gap:12px;margin:20px 0 8px;padding:14px 18px;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.google-signin:hover{transform:translateY(-2px);box-shadow:0 8px 24px #0005;background:#f8faff}
+.google-g{font-size:21px;font-weight:800;font-family:Arial,sans-serif;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75%);color:transparent;background-clip:text;-webkit-background-clip:text}
 </style><script src="supabase-config.js"></script></head>
 <body>
 <header><div class="brand">GRID<span>GACHA</span></div><nav><button class="active" data-view="home">Home</button><button data-view="collection">Collection</button><button data-view="team">My Team</button></nav><div style="display:flex;align-items:center;gap:10px"><button class="secondary" id="accountButton" onclick="openAccount()">SIGN IN</button><div class="credits">◈ <b id="credits">2,500</b></div></div></header>
@@ -72,15 +78,14 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
   </div>
 </div>
 <div id="accountModal" class="account-modal hidden" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
-  <div class="account-box">
+  <div class="account-box google-account">
     <div style="display:flex;justify-content:space-between;align-items:center"><div class="eyebrow">PLAYER PROFILE</div><button class="quiet" onclick="closeAccount()">CLOSE ✕</button></div>
-    <h2 id="accountTitle" style="margin:8px 0">Your Grid Gacha account</h2>
-    <p class="muted" style="font-size:13px">Sign in to sync your cards, credits and teams across devices.</p>
-    <div id="accountStatus" class="account-status">Cloud saves are not configured yet.</div>
-    <label for="accountEmail">EMAIL</label><input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com">
-    <label for="accountPassword">PASSWORD</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters">
-    <div class="account-actions"><button class="primary" onclick="accountSignIn()">SIGN IN</button><button class="secondary" onclick="accountSignUp()">CREATE ACCOUNT</button><button class="quiet" onclick="accountSignOut()">SIGN OUT</button></div>
-    <p class="note">Use your own email and a unique password. Grid Gacha never asks you to share your password with anyone.</p>
+    <h2 id="accountTitle" style="margin:8px 0">Welcome to Grid Gacha</h2>
+    <p class="muted" style="font-size:13px">Use your Google account to keep your collection and teams synced across devices.</p>
+    <div id="accountStatus" class="account-status">Google sign-in setup is required before accounts can connect.</div>
+    <button class="google-signin" onclick="googleSignIn()"><span class="google-g">G</span> Continue with Google</button>
+    <button class="quiet" style="width:100%;margin-top:10px" onclick="accountSignOut()">SIGN OUT</button>
+    <p class="note">Google authentication is handled securely by Google and Supabase. Grid Gacha does not see your Google password.</p>
   </div>
 </div>
 <div id="toast" class="toast hidden"></div>
@@ -134,21 +139,13 @@ function updateAccountButton(){
 }
 function openAccount(){$('accountModal').classList.remove('hidden');}
 function closeAccount(){$('accountModal').classList.add('hidden');}
-async function accountSignUp(){
-  if(!supabaseClient)return toast('Accounts are not configured yet. See SUPABASE_SETUP.md.');
-  const email=$('accountEmail').value.trim(),password=$('accountPassword').value;
-  if(!email||password.length<8)return toast('Enter an email and a password of at least 8 characters.');
-  const {data,error}=await supabaseClient.auth.signUp({email,password});
-  if(error)return toast(error.message);
-  if(data.session){currentUser=data.user;await loadCloudSave();updateAccountButton();toast('Account created.');}
-  else toast('Check your email to confirm your account.');
-}
-async function accountSignIn(){
-  if(!supabaseClient)return toast('Accounts are not configured yet. See SUPABASE_SETUP.md.');
-  const email=$('accountEmail').value.trim(),password=$('accountPassword').value;
-  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
-  if(error)return toast(error.message);
-  currentUser=data.user;await loadCloudSave();updateAccountButton();closeAccount();toast('Signed in. Cloud save loaded.');
+async function googleSignIn(){
+  if(!supabaseClient)return toast('Google sign-in is not configured yet. See GOOGLE_SIGNIN_SETUP.md.');
+  const {error}=await supabaseClient.auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo:window.location.origin+window.location.pathname}
+  });
+  if(error)toast('Google sign-in error: '+error.message);
 }
 async function accountSignOut(){
   if(!supabaseClient)return toast('Accounts are not configured yet.');
