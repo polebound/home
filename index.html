@@ -89,7 +89,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 </section>
 <section id="shop" class="hidden">
 <div class="section-head"><div><h2>Garage & personnel market</h2><p>Choose the exact item you want. No random result when you buy from the market.</p></div><b id="carMarketCount">DIRECT PURCHASES · HISTORICAL CARS LOADING</b></div>
-<div class="shelf-tools"><input id="shopSearch" type="search" placeholder="Search drivers, cars, teams, principals…" aria-label="Search the market"><select id="shopYear" class="secondary" style="padding:10px"><option value="all">All years</option></select><select id="shopTeam" class="secondary" style="padding:10px"><option value="all">All teams</option></select><select id="shopSort" class="secondary" style="padding:10px"><option value="featured">Featured</option><option value="newest">Cars: newest first</option><option value="oldest">Cars: oldest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Overall rating</option></select></div>
+<div class="shelf-tools"><input id="shopSearch" type="search" placeholder="Search drivers, cars, teams, principals…" aria-label="Search the market"><select id="shopYear" class="secondary" style="padding:10px"><option value="all">All years · all cards</option></select><select id="shopTeam" class="secondary" style="padding:10px"><option value="all">All teams · all cards</option></select><select id="shopSort" class="secondary" style="padding:10px"><option value="featured">Featured</option><option value="newest">Year: newest first</option><option value="oldest">Year: oldest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Overall rating</option></select></div>
 <div class="tabs" id="shopFilters"><button class="active" data-shopfilter="all">All</button><button data-shopfilter="Team">Teams</button><button data-shopfilter="Car">Cars</button><button data-shopfilter="Driver">Drivers</button><button data-shopfilter="Principal">Team principals</button><button data-shopfilter="Overall">Overall cards</button></div>
 <div id="shopGrid" class="cards"></div><div style="display:flex;justify-content:center;margin:18px 0"><button id="shopMore" class="secondary hidden" type="button">SHOW MORE ITEMS</button></div>
 <p class="note">Market prices are fixed before purchase and paid with in-game credits. Every purchase adds the exact displayed item to your collection. Historical photos are loaded from Wikimedia Commons where available; each image links to its source and licence details.</p>
@@ -562,7 +562,7 @@ function shopCardHasTeam(c,team){
 }
 function populateShopYears(){
   const select=$('shopYear');if(!select)return;
-  select.innerHTML='<option value="all">All years</option>';
+  select.innerHTML='<option value="all">All years · all cards</option>';
   for(let year=2026;year>=1950;year--){const option=document.createElement('option');option.value=String(year);option.textContent=String(year);select.appendChild(option);}
 }
 function populateShopTeams(){
@@ -571,7 +571,7 @@ function populateShopTeams(){
   if(c.type==='Team'&&c.name)teams.add(c.name);
   [...(c.teams||[]),...String(c.team||'').split(/\s*\/\s*/)].forEach(t=>{if(t&&t!=='Formula 1'&&t!=='All teams')teams.add(String(t).trim());});
  });
- select.innerHTML='<option value="all">All teams</option>';
+ select.innerHTML='<option value="all">All teams · all cards</option>';
  [...teams].sort((a,b)=>a.localeCompare(b)).forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;select.appendChild(o);});
  if(selected!=='all'&&teams.has(selected))select.value=selected;else shopTeam='all';
 }
