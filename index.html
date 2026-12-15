@@ -79,12 +79,12 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 <div class="section-head"><div><h2>Choose your card type</h2><p>Pick a category first. Each box gives exactly one card from that category, never a different type.</p></div><span class="muted">TARGETED BOXES · VIRTUAL CREDITS</span></div>
 <div class="packs selection-packs">
 <div class="pack"><div><div class="eyebrow">DRIVER BOX<span class="pack-photo-slot"><span data-commons-search="Formula One racing driver portrait">LOADING RACE IMAGE</span></span></div><h3>Driver Pick</h3><p class="muted">One driver · 70 / 20 / 8 / 2 rarity odds.</p></div><div><div class="price">250 CR</div><button class="primary" data-box-type="Driver">OPEN DRIVER</button></div></div>
-<div class="pack"><div><div class="eyebrow">CAR BOX<span class="pack-photo-slot"><span data-commons-search="Formula One race car side profile">LOADING RACE IMAGE</span></span></div><h3>Car Pick</h3><p class="muted">One F1 car · same rarity odds.</p></div><div><div class="price">300 CR</div><button class="primary" data-box-type="Car">OPEN CAR</button></div></div>
-<div class="pack"><div><div class="eyebrow">TEAM BOX<span class="pack-photo-slot"><span data-commons-search="Formula One pit crew constructor garage">LOADING RACE IMAGE</span></span></div><h3>Constructor Pick</h3><p class="muted">One constructor/team · same rarity odds.</p></div><div><div class="price">220 CR</div><button class="primary" data-box-type="Team">OPEN TEAM</button></div></div>
-<div class="pack"><div><div class="eyebrow">TEAM PRINCIPAL BOX<span class="pack-photo-slot"><span data-commons-search="Formula One team principal pit wall">LOADING RACE IMAGE</span></span></div><h3>Principal Pick</h3><p class="muted">One team principal · same rarity odds.</p></div><div><div class="price">180 CR</div><button class="primary" data-box-type="Principal">OPEN PRINCIPAL</button></div></div>
-<div class="pack"><div><div class="eyebrow">OVERALL BOX<span class="pack-photo-slot"><span data-commons-search="Formula One Grand Prix racing action">LOADING RACE IMAGE</span></span></div><h3>Rating Pick</h3><p class="muted">One overall rating card · same rarity odds.</p></div><div><div class="price">120 CR</div><button class="primary" data-box-type="Overall">OPEN OVERALL</button></div></div>
+<div class="pack"><div><div class="eyebrow">CAR BOX<span class="pack-photo-slot"><span data-commons-search="Formula One race car side profile">LOADING RACE IMAGE</span></span></div><h3>Car Pick</h3><p class="muted">One random car from the full Shop car list.</p></div><div><div class="price">300 CR</div><button class="primary" data-box-type="Car">OPEN CAR</button></div></div>
+<div class="pack"><div><div class="eyebrow">TEAM BOX<span class="pack-photo-slot"><span data-commons-search="Formula One pit crew constructor garage">LOADING RACE IMAGE</span></span></div><h3>Constructor Pick</h3><p class="muted">One random team from the full Shop team list.</p></div><div><div class="price">220 CR</div><button class="primary" data-box-type="Team">OPEN TEAM</button></div></div>
+<div class="pack"><div><div class="eyebrow">TEAM PRINCIPAL BOX<span class="pack-photo-slot"><span data-commons-search="Formula One team principal pit wall">LOADING RACE IMAGE</span></span></div><h3>Principal Pick</h3><p class="muted">One random principal from the full Shop principal list.</p></div><div><div class="price">180 CR</div><button class="primary" data-box-type="Principal">OPEN PRINCIPAL</button></div></div>
+<div class="pack"><div><div class="eyebrow">OVERALL BOX<span class="pack-photo-slot"><span data-commons-search="Formula One Grand Prix racing action">LOADING RACE IMAGE</span></span></div><h3>Rating Pick</h3><p class="muted">One random overall card from the full Shop list.</p></div><div><div class="price">120 CR</div><button class="primary" data-box-type="Overall">OPEN OVERALL</button></div></div>
 </div>
-<div class="note">All boxes use earned in-game credits only. Odds are shown before opening. Category boxes guarantee the category you selected.</div>
+<div class="note">All boxes use earned in-game credits only. Odds are shown before opening. Category picks choose equally from every available Shop card in that category. Card rarity is shown but does not restrict the selection.</div>
 <div class="section-head"><div><h2>Recently collected</h2><p>Your latest pulls.</p></div><button class="quiet" onclick="showView('collection')">VIEW ALL →</button></div><div id="recentCards" class="cards"><div class="empty">Your next legend is waiting.</div></div>
 </section>
 <section id="shop" class="hidden">
@@ -503,13 +503,14 @@ function openSelectionBox(type){
   const prices={Driver:250,Car:300,Team:220,Principal:180,Overall:120};
   const cost=prices[type];if(!cost)return;
   if(state.credits<cost)return toast('Not enough credits. Sell cards to earn more.');
-  const pool=DB.filter(c=>c.type===type&&!c.directOnly);if(!pool.length)return toast('No '+type.toLowerCase()+' cards are available yet.');
+  // Pick uniformly from the complete Shop catalogue for this category.
+  // Rarity is displayed on the card, but never filters an item out of a category pick.
+  const pool=DB.filter(c=>c.type===type&&!c.directOnly);
+  if(!pool.length)return toast('No '+type.toLowerCase()+' cards are available yet.');
+  const card=choose(pool);
+  const tier=getTier(card);
   state.credits-=cost;
-  const tier=rollTier(STANDARD_PACK_RATES);
-  let candidates=pool.filter(c=>getTier(c)===tier);
-  if(!candidates.length)candidates=pool;
-  const card=choose(candidates);
-  const copy={...card,rarity:card.type==='Driver'?({Common:'R',Rare:'SR',Epic:'SSR',Legendary:'UR'}[getTier(card)]):getTier(card),uid:crypto.randomUUID()};
+  const copy={...card,rarity:card.type==='Driver'?({Common:'R',Rare:'SR',Epic:'SSR',Legendary:'UR'}[tier]):tier,uid:crypto.randomUUID()};
   state.owned.unshift(copy);state.daily.missions.packs++;save();
   $('pullCards').innerHTML=cardHTML(copy,'reveal');$('pullModal').classList.remove('hidden');hydrateCommonsImages();
 }
