@@ -76,7 +76,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 <p class="note">Historical records are loaded from the Jolpica-F1 historical data API. Short-lived constructors and independent entrants are included. Photos are searched separately and may not exist for every subject.</p>
 </section>
 <section id="team" class="hidden"><div class="section-head"><div><h2>Team builder</h2><p>Choose one constructor, two drivers and one car.</p></div><button class="secondary" onclick="clearTeam()">CLEAR LINEUP</button></div><div class="panel"><div class="eyebrow">YOUR RACE SQUAD</div><div class="team-slots" id="teamSlots"></div><div class="rowline"><span class="muted">Lineup value</span><b id="lineupValue">0 CR</b></div><div style="display:flex;gap:10px;margin-top:15px;flex-wrap:wrap"><button class="primary" onclick="saveTeam()">SAVE TEAM</button><button class="secondary" onclick="sellTeam()">SELL COMPLETE TEAM (+25% BONUS)</button></div></div><div class="section-head"><div><h2>Available cards</h2><p>Select a card to fill the next matching slot.</p></div></div><div id="teamCards" class="cards"></div><div class="section-head"><div><h2>Saved teams</h2><p>Sell a full lineup as one collection.</p></div></div><div id="savedTeams"></div></section>
-<p class="note">Grid Gacha is an unofficial fan-made collectible game and is not affiliated with, endorsed by, or sponsored by Formula 1, the FIA or any racing team. Names and historical facts are used for identification. Images may be sourced from Wikimedia Commons; check each file's licence before reuse. Sources: Formula 1 official website, FIA historical records and Wikimedia Commons. Progress saves in this browser. Optional cloud accounts require the Supabase setup described in SUPABASE_SETUP.md.</p>
+<p class="note">Grid Gacha is an unofficial fan-made collectible game and is not affiliated with, endorsed by, or sponsored by Formula 1, the FIA or any racing team. Names and historical facts are used for identification. Images may be sourced from Wikimedia Commons; check each file's licence before reuse. Historical data: Jolpica-F1 (Ergast-compatible API). Additional reference: Formula 1 official website and FIA historical records. Images: Wikimedia Commons, with file-level credits. Progress saves in this browser. Optional cloud accounts require the Supabase setup described in SUPABASE_SETUP.md.</p>
 </main><div id="pullModal" class="account-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pullTitle">
   <div class="account-box" style="width:min(850px,100%);text-align:center">
     <div class="eyebrow">NEW ACQUISITIONS</div><h2 id="pullTitle" style="font-size:30px;margin:8px 0">YOUR PACK RESULTS</h2>
@@ -157,11 +157,14 @@ async function loadHistoricalDatabase(){
         let name=type==='Driver'?[item.givenName,item.familyName].filter(Boolean).join(' '):type==='Team'?item.name:item.circuitName;
         if(type==='Team'&&id==='hrt')name='HRT (Hispania Racing Team)';
         if(!name)continue;
+        if(DB.some(card=>card.type===type&&card.name.toLowerCase()===name.toLowerCase()))continue;
         const location=item.Location?.country||item.nationality||'Formula 1';
         DB.push({id:'hist-'+type.toLowerCase()+'-'+id,name,type,era:type==='Driver'?(item.dateOfBirth||'F1 historical entrant'):type==='Team'?'F1 constructor':'Grand Prix circuit',team:type==='Driver'?(item.nationality||location):location,rarity:type==='Circuit'?'R':'SR',value:type==='Driver'?420:type==='Team'?500:300,number:type==='Driver'?(item.permanentNumber||'F1'):type==='Team'?'TEAM':'GP',externalUrl:item.url||''});
       }
     }catch(error){console.warn('Could not load historical '+type+' data',error);}
   }
+  if(!DB.some(c=>c.type==='Team'&&/caterham/i.test(c.name)))DB.push({id:'hist-team-caterham',name:'Caterham F1 Team',type:'Team',era:'F1 constructor',team:'Malaysian',rarity:'R',value:260,number:'TEAM'});
+  if(!DB.some(c=>c.type==='Team'&&/hrt|hispania/i.test(c.name)))DB.push({id:'hist-team-hrt',name:'HRT (Hispania Racing Team)',type:'Team',era:'F1 constructor',team:'Spanish',rarity:'R',value:260,number:'TEAM'});
   const count=DB.filter(c=>c.id.startsWith('hist-')).length;
   $('databaseCount').textContent=count?count.toLocaleString()+' historical entries':'Historical feed unavailable';
   renderDatabase();render();
