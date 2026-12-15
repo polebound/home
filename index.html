@@ -58,12 +58,18 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 .google-g{font-size:21px;font-weight:800;font-family:Arial,sans-serif;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75%);color:transparent;background-clip:text;-webkit-background-clip:text}
 .upgrade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:16px 0}.upgrade-part{background:#101824;border:1px solid #34465d;border-radius:12px;padding:14px}.upgrade-part h3{margin:0 0 5px;font-size:14px}.upgrade-part p{margin:4px 0;color:var(--muted);font-size:12px}.part-bar{height:7px;background:#293547;border-radius:8px;overflow:hidden;margin:9px 0}.part-bar span{display:block;height:100%;background:linear-gradient(90deg,#8de0c1,#f3cb76,#f12b48)}.part-stats{display:flex;justify-content:space-between;font-size:11px;color:#c5d0de}\n.upgrade-view{margin-top:14px}.upgrade-view .section-head:first-child{margin-top:0}#upgradeTabs button{font-weight:800}.upgrade-part .part-stats{gap:10px}.upgrade-part button:disabled{opacity:.45;cursor:not-allowed}\n/* Per-car upgrade selection */
 .upgrade-select-wrap{margin:12px 0 18px}.upgrade-select-wrap label{display:block;color:var(--muted);font-size:11px;font-weight:900;letter-spacing:1px;margin-bottom:7px}.upgrade-card-select{width:100%;max-width:520px;padding:12px;background:#0c1119;color:var(--white);border:1px solid var(--line);border-radius:9px;font:inherit}.selected-upgrade-card{margin-top:14px}
+
+/* Image-rich presentation */
+.hero{position:relative;overflow:hidden}.hero-photo-slot{position:absolute;inset:0 0 0 35%;opacity:.24;pointer-events:none;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 28%,#000)}.hero-photo-slot img{width:100%;height:100%;object-fit:cover;display:block}.hero-photo-slot span{display:grid;place-items:center;height:100%;color:#cbd5e1;font-size:11px;letter-spacing:2px;background:linear-gradient(120deg,#1a2534,#0b1018)}.hero-main,.hero-side{position:relative;z-index:1}
+.upgrade-part .upgrade-image{width:100%;height:105px;object-fit:cover;border-radius:8px;margin:0 0 10px;display:block;background:#202a38}
+.selected-upgrade-card .upgrade-image{height:145px}
+.card .portrait img{display:block}
 </style></head>
 <body>
 <header><div class="brand">GRID<span>GACHA</span></div><nav><button class="active" data-view="home">Home</button><button data-view="shop">Shop</button><button data-view="collection">Collection</button><button data-view="team">My Team</button><button data-view="upgrades">Upgrades</button><button data-view="database">Database</button></nav><div style="display:flex;align-items:center;gap:10px"><span class="secondary" id="accountButton" style="padding:10px 13px;border-radius:8px;font-size:11px;letter-spacing:1px">LOCAL SAVE</span><div class="credits">◈ <b id="credits">2,500</b></div></div></header>
 <main>
 <section id="home">
-<div class="hero"><div class="hero-main"><div class="eyebrow">The racing collection game</div><h1>BUILD YOUR<br>LEGACY.</h1><p>Collect legendary drivers, iconic cars and constructors from across Formula racing history. Find your favourites. Build your ultimate lineup.</p><button class="primary" onclick="document.getElementById('packs-section').scrollIntoView({behavior:'smooth'})">OPEN A PACK ↗</button></div><div class="hero-side"><div><div class="eyebrow">YOUR GARAGE</div><div class="stat" id="ownedStat">0 <span class="muted">CARDS</span></div><p class="muted">Every era. Every legend. Your collection.</p></div><div class="rowline"><span class="muted">Teams assembled</span><b id="teamStat">0</b></div><div class="rowline"><span class="muted">Collection value</span><b id="valueStat">0 CR</b></div></div></div>
+<div class="hero"><div class="hero-photo-slot"><span data-commons-search="Formula One Grand Prix racing car action photograph">LOADING RACE PHOTOGRAPH</span></div><div class="hero-main"><div class="eyebrow">The racing collection game</div><h1>BUILD YOUR<br>LEGACY.</h1><p>Collect legendary drivers, iconic cars and constructors from across Formula racing history. Find your favourites. Build your ultimate lineup.</p><button class="primary" onclick="document.getElementById('packs-section').scrollIntoView({behavior:'smooth'})">OPEN A PACK ↗</button></div><div class="hero-side"><div><div class="eyebrow">YOUR GARAGE</div><div class="stat" id="ownedStat">0 <span class="muted">CARDS</span></div><p class="muted">Every era. Every legend. Your collection.</p></div><div class="rowline"><span class="muted">Teams assembled</span><b id="teamStat">0</b></div><div class="rowline"><span class="muted">Collection value</span><b id="valueStat">0 CR</b></div></div></div>
 <div class="panel daily-panel" id="dailyHub"><div class="daily-top"><div><div class="eyebrow">RACE CONTROL · DAILY PROGRAMME</div><h2>Daily challenges</h2><p class="muted">Complete quick objectives, claim credits and keep your garage growing.</p></div><button class="primary" id="dailyRewardButton" data-action="claim-daily">CLAIM DAILY +150 CR</button></div><div class="daily-streak"><span>DAILY VISIT BONUS</span><b id="dailyStreak">0 day streak</b><small id="dailyBonusStatus">Come back tomorrow to keep your streak going.</small></div><div id="dailyMissions" class="mission-grid"></div></div>
 <div id="packs-section" class="section-head"><div><h2>Card packs</h2><p>Three cards per pack. Same published odds in every standard pack.</p></div><span class="muted">VIRTUAL CREDITS</span></div><div class="packs">
 <div class="pack" style="--glow:#ed18342b"><div><div class="eyebrow">STARTER SERIES</div><h3>Grid Starter</h3><p class="muted">Common 70% · Rare 20% · Epic 8% · Legendary 2%.</p></div><div><div class="price">500 CR</div><button class="primary" data-pack="starter">OPEN PACK</button></div></div>
@@ -106,7 +112,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 <div id="upgrade-car" class="upgrade-view"><div id="componentCarSelect"></div>
 <div class="section-head"><div><h2>Car development</h2><p>Choose components, invest credits and improve your package.</p></div><b id="packageRating">PACKAGE · 100</b></div><div class="panel"><div id="upgradeGrid" class="upgrade-grid"></div><div class="rowline"><span class="muted">Reliability status</span><b id="reliabilityStatus">READY</b></div><div class="rowline"><span class="muted">Estimated component failure risk per race</span><b id="failureRisk">—</b></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="primary" onclick="runRaceSimulation()">SIMULATE RACE WEEKEND</button><button class="secondary" onclick="repairPackage()">SERVICE PACKAGE</button></div><div id="raceReport" class="note">Game-only reliability probabilities.</div></div>
 </div>
-<div id="upgrade-engine" class="upgrade-view hidden"><div id="engineCarSelect"></div>
+<div id="upgrade-engine" class="upgrade-view hidden"><div id="engineCarSelect"></div><div id="enginePhoto"></div>
 <div class="panel"><div class="eyebrow">POWER UNIT DEVELOPMENT</div><h2>Engine programme</h2><p class="muted">Increase engine performance while managing condition and simulated component failure risk.</p><div class="rowline"><span>Engine level</span><b id="engineLevel">1 / 10</b></div><div class="rowline"><span>Condition</span><b id="engineCondition">100%</b></div><div class="part-bar"><span id="engineConditionBar" style="width:100%"></span></div><div class="rowline"><span>Failure risk per race</span><b id="engineRisk">1.0%</b></div><div class="rowline"><span>Engine performance</span><b id="enginePerformance">+0</b></div><div class="rowline"><span>Recorded failures</span><b id="engineFailures">0</b></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="primary" id="engineUpgradeButton" data-action="upgrade-engine">UPGRADE ENGINE</button><button class="secondary" data-action="service-engine">SERVICE ENGINE</button></div><p class="note">Game-only stats. Engine condition decreases during simulated race weekends.</p></div>
 </div>
 <div id="upgrade-driver" class="upgrade-view hidden"><div class="panel"><div class="eyebrow">DRIVER DEVELOPMENT</div><h2>Driver skill training</h2><p class="muted">Select one of your collected drivers and invest in their overall skill level.</p><div id="driverUpgradeList" class="upgrade-grid"></div></div></div>
@@ -486,7 +492,7 @@ function renderUpgradePackage(){const car=ensureSelectedUpgradeCar(),node=$('upg
 function selectUpgradePart(key){if(!PARTS.some(p=>p.key===key))return;selectedUpgradeCar.part=key;renderUpgradePackage();}
 function upgradeEngine(){const car=ensureSelectedUpgradeCar();if(!car)return toast('Choose a car first.');const x=carUpgradeData(car).engine,cost=900*x.level;if(x.level>=10)return toast('Engine is already at maximum level.');if(state.credits<cost)return toast('Not enough credits.');state.credits-=cost;x.level++;x.condition=Math.max(70,x.condition-3);save();toast(car.name+' engine upgraded to level '+x.level+'.');}
 function serviceEngine(){const car=ensureSelectedUpgradeCar();if(!car)return toast('Choose a car first.');const x=carUpgradeData(car).engine,cost=Math.ceil((100-x.condition)*3);if(!cost)return toast('Engine is already serviced.');if(state.credits<cost)return toast('Not enough credits.');state.credits-=cost;x.condition=100;save();toast(car.name+' engine serviced.');}
-function renderEngineUpgrade(){const car=ensureSelectedUpgradeCar();if(!$('engineLevel'))return;$('engineCarSelect').innerHTML=carSelectorHTML('engineCarSelect','CHOOSE CAR WHOSE ENGINE YOU WANT TO UPGRADE');if(!car){$('engineUpgradeButton').disabled=true;return;}const x=carUpgradeData(car).engine,risk=Math.min(30,1+(100-x.condition)*.09+(x.level-1)*.35);$('engineLevel').textContent=x.level+' / 10';$('engineCondition').textContent=Math.round(x.condition)+'%';$('engineConditionBar').style.width=Math.max(0,Math.min(100,x.condition))+'%';$('engineRisk').textContent=risk.toFixed(1)+'%';$('enginePerformance').textContent='+'+((x.level-1)*6);$('engineFailures').textContent=x.failures;$('engineUpgradeButton').textContent=x.level>=10?'MAXIMUM LEVEL':'UPGRADE ENGINE · '+(900*x.level).toLocaleString()+' CR';$('engineUpgradeButton').disabled=x.level>=10;}
+function renderEngineUpgrade(){const car=ensureSelectedUpgradeCar();if(!$('engineLevel'))return;$('engineCarSelect').innerHTML=carSelectorHTML('engineCarSelect','CHOOSE CAR WHOSE ENGINE YOU WANT TO UPGRADE');$('enginePhoto').innerHTML=car?'<span class="upgrade-image photo-loading" data-commons-search="'+String(car.name).replace(/&/g,'&amp;').replace(/</g,'&lt;')+' Formula One engine power unit">LOADING ENGINE PHOTO</span>':'';if(!car){$('engineUpgradeButton').disabled=true;return;}const x=carUpgradeData(car).engine,risk=Math.min(30,1+(100-x.condition)*.09+(x.level-1)*.35);$('engineLevel').textContent=x.level+' / 10';$('engineCondition').textContent=Math.round(x.condition)+'%';$('engineConditionBar').style.width=Math.max(0,Math.min(100,x.condition))+'%';$('engineRisk').textContent=risk.toFixed(1)+'%';$('enginePerformance').textContent='+'+((x.level-1)*6);$('engineFailures').textContent=x.failures;$('engineUpgradeButton').textContent=x.level>=10?'MAXIMUM LEVEL':'UPGRADE ENGINE · '+(900*x.level).toLocaleString()+' CR';$('engineUpgradeButton').disabled=x.level>=10;}
 function upgradePerson(type,uid){if(!['Driver','Principal'].includes(type))return;const card=state.owned.find(c=>c.uid===uid&&c.type===type);if(!card)return;const bucket=type==='Driver'?state.upgrades.drivers:state.upgrades.principals;const current=bucket[uid]||0,cost=(type==='Driver'?500:450)*(current+1);if(current>=10)return toast('Maximum skill level reached.');if(state.credits<cost)return toast('Not enough credits.');state.credits-=cost;bucket[uid]=current+1;save();toast(card.name+' upgraded to skill level '+(current+1)+'.');}
 const selectedUpgradeCards={Driver:'',Principal:''};
 function selectUpgradeCard(type,uid){if(!['Driver','Principal'].includes(type))return;const card=state.owned.find(c=>c.uid===uid&&c.type===type);if(!card)return;selectedUpgradeCards[type]=uid;renderPersonnelUpgrades(type,type==='Driver'?'driverUpgradeList':'principalUpgradeList');}
@@ -500,7 +506,7 @@ function renderPersonnelUpgrades(type,target){
  const level=bucket[selected.uid]||0,cost=(type==='Driver'?500:450)*(level+1);
  const safeName=String(selected.name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const options=cards.map(c=>'<option value="'+c.uid+'" '+(c.uid===selected.uid?'selected':'')+'>'+String(c.name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' · '+(c.era||'F1')+'</option>').join('');
- node.innerHTML='<div class="upgrade-select-wrap"><label for="'+type.toLowerCase()+'UpgradeSelect">CHOOSE '+(type==='Driver'?'DRIVER':'TEAM PRINCIPAL')+' CARD</label><select id="'+type.toLowerCase()+'UpgradeSelect" class="upgrade-card-select" onchange="selectUpgradeCard(\''+type+'\',this.value)">'+options+'</select></div><article class="upgrade-part selected-upgrade-card"><div class="eyebrow">SELECTED '+(type==='Driver'?'DRIVER':'TEAM PRINCIPAL')+'</div><h3>'+safeName+'</h3><p>'+(selected.team||'')+' · '+(selected.era||'')+'</p><div class="part-stats"><span>SKILL LEVEL '+level+'/10</span><span>SKILL BONUS +'+(level*2)+'</span></div><div class="part-bar"><span style="width:'+(level*10)+'%"></span></div><p>Next upgrade: +2 skill bonus points.</p><button class="secondary" data-action="upgrade-person" data-type="'+type+'" data-uid="'+selected.uid+'" '+(level>=10?'disabled':'')+'> '+(level>=10?'MAXIMUM LEVEL':'UPGRADE SELECTED CARD · '+cost.toLocaleString()+' CR')+'</button></article>';
+ node.innerHTML='<div class="upgrade-select-wrap"><label for="'+type.toLowerCase()+'UpgradeSelect">CHOOSE '+(type==='Driver'?'DRIVER':'TEAM PRINCIPAL')+' CARD</label><select id="'+type.toLowerCase()+'UpgradeSelect" class="upgrade-card-select" onchange="selectUpgradeCard(\''+type+'\',this.value)">'+options+'</select></div><article class="upgrade-part selected-upgrade-card"><span class="upgrade-image photo-loading" data-commons-search="'+safeName+' '+type+' Formula One portrait">LOADING CARD PHOTO</span><div class="eyebrow">SELECTED '+(type==='Driver'?'DRIVER':'TEAM PRINCIPAL')+'</div><h3>'+safeName+'</h3><p>'+(selected.team||'')+' · '+(selected.era||'')+'</p><div class="part-stats"><span>SKILL LEVEL '+level+'/10</span><span>SKILL BONUS +'+(level*2)+'</span></div><div class="part-bar"><span style="width:'+(level*10)+'%"></span></div><p>Next upgrade: +2 skill bonus points.</p><button class="secondary" data-action="upgrade-person" data-type="'+type+'" data-uid="'+selected.uid+'" '+(level>=10?'disabled':'')+'> '+(level>=10?'MAXIMUM LEVEL':'UPGRADE SELECTED CARD · '+cost.toLocaleString()+' CR')+'</button></article>';
 }
 function renderEngineUpgrade(){const x=state.upgrades.engine;if(!$('engineLevel'))return;const risk=Math.min(30,1+(100-x.condition)*.09+(x.level-1)*.35);$('engineLevel').textContent=x.level+' / 10';$('engineCondition').textContent=Math.round(x.condition)+'%';$('engineConditionBar').style.width=Math.max(0,Math.min(100,x.condition))+'%';$('engineRisk').textContent=risk.toFixed(1)+'%';$('enginePerformance').textContent='+'+((x.level-1)*6);$('engineFailures').textContent=x.failures;$('engineUpgradeButton').textContent=x.level>=10?'MAXIMUM LEVEL':'UPGRADE ENGINE · '+(900*x.level).toLocaleString()+' CR';$('engineUpgradeButton').disabled=x.level>=10;}
 function selectDriver(slot,uid){if(!['driver1','driver2'].includes(slot))return;const c=state.owned.find(x=>x.uid===uid&&x.type==='Driver');if(!c)return;state.lineup[slot]=uid;save();toast(c.name+' selected for '+(slot==='driver1'?'Driver 1':'Driver 2')+'.');}
@@ -511,17 +517,36 @@ async function findCommonsImage(query){
   if(commonsCache.has(query))return commonsCache.get(query);
   if(commonsPending.has(query))return commonsPending.get(query);
   const task=(async()=>{
+    const clean=String(query||'').replace(/Formula One|Formula 1|F1/ig,' ').replace(/\\s+/g,' ').trim();
+    const variants=[clean,clean.replace(/\\b(Driver|Car|Team|Principal|Overall)\\b/ig,' ').replace(/\\s+/g,' ').trim(),'Formula One Grand Prix racing'];
+    for(const term of [...new Set(variants)].filter(Boolean)){
+      try{
+        const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(term)+'&gsrnamespace=6&gsrlimit=18&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*';
+        const response=await fetch(endpoint);if(!response.ok)continue;
+        const data=await response.json(),pages=Object.values(data.query?.pages||{});
+        const ranked=pages.filter(p=>p.imageinfo?.[0]?.thumburl&&!/logo|poster|flag|map|diagram|illustration|helmet design|calendar/i.test(p.title));
+        ranked.sort((a,b)=>{
+          const score=p=>{const t=p.title.toLowerCase();let n=0;for(const word of clean.toLowerCase().split(/\\s+/).filter(w=>w.length>2))if(t.includes(word))n+=3;if(/formula|grand prix|racing|race car|f1/i.test(t))n+=2;if(/portrait|driver|team|car/i.test(t))n+=1;return n;};
+          return score(b)-score(a);
+        });
+        const page=ranked[0];if(!page)continue;
+        const info=page.imageinfo[0],meta=info.extmetadata||{};
+        const result={url:info.thumburl,page:'https://commons.wikimedia.org/wiki/'+page.title.replaceAll(' ','_'),license:meta.LicenseShortName?.value||'See file licence',artist:(meta.Artist?.value||'').replace(/<[^>]*>/g,'').slice(0,90)};
+        commonsCache.set(query,result);return result;
+      }catch(error){console.warn('Commons image search failed:',error);}
+    }
+    // Last-resort editorial image from a matching Wikipedia article thumbnail.
     try{
-      const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+query+'" Formula One racing photograph')+'&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&format=json&origin=*';
-      const response=await fetch(endpoint),data=await response.json(),pages=Object.values(data.query?.pages||{});
-      const page=pages.find(p=>p.imageinfo?.[0]?.thumburl&&p.imageinfo[0].extmetadata?.LicenseShortName?.value&&!/logo|poster|flag|map|diagram|illustration/i.test(p.title))||pages.find(p=>p.imageinfo?.[0]?.thumburl&&!/logo|poster|flag|map|diagram|illustration/i.test(p.title));
-      if(!page)return null;
-      const info=page.imageinfo[0],meta=info.extmetadata||{};
-      const result={url:info.thumburl,page:'https://commons.wikimedia.org/wiki/'+page.title.replaceAll(' ','_'),license:meta.LicenseShortName?.value||'Licence details',artist:(meta.Artist?.value||'').replace(/<[^>]*>/g,'').slice(0,90)};
-      commonsCache.set(query,result);return result;
-    }catch(error){return null;}finally{commonsPending.delete(query);}
+      const endpoint='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(clean)+'&gsrlimit=6&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=900&format=json&origin=*';
+      const response=await fetch(endpoint);if(response.ok){
+        const data=await response.json(),pages=Object.values(data.query?.pages||{}),page=pages.find(p=>p.thumbnail?.source);
+        if(page){const result={url:page.thumbnail.source,page:page.fullurl||'https://en.wikipedia.org/wiki/'+encodeURIComponent(page.title.replaceAll(' ','_')),license:'Image credit and licence on source page',artist:''};commonsCache.set(query,result);return result;}
+      }
+    }catch(error){console.warn('Wikipedia image fallback failed:',error);}
+    return null;
   })();
-  commonsPending.set(query,task);return task;
+  commonsPending.set(query,task);
+  try{return await task;}finally{commonsPending.delete(query);}
 }
 function hydrateCommonsImages(){
   document.querySelectorAll('[data-commons-search]').forEach(node=>{
@@ -529,22 +554,32 @@ function hydrateCommonsImages(){
     node.dataset.observed='1';imageObserver.observe(node);
   });
 }
-const imageObserver=new IntersectionObserver(async entries=>{
-  for(const entry of entries){
-    if(!entry.isIntersecting)continue;
-    const node=entry.target;imageObserver.unobserve(node);
-    const result=await findCommonsImage(node.dataset.commonsSearch);
-    if(!node.isConnected)continue;
-    if(!result){node.textContent='PHOTO NOT AVAILABLE';node.dataset.done='1';continue;}
-    const img=document.createElement('img');img.loading='lazy';img.alt=node.dataset.commonsSearch;img.src=result.url;node.replaceWith(img);
-    const credit=img.closest('.card')?.querySelector('.image-credit');
-    if(credit){
-      const link=document.createElement('a');link.href=result.page;link.target='_blank';link.rel='noopener';link.textContent='Wikimedia Commons · '+result.license;credit.replaceChildren(link);
-      if(result.artist){const artist=document.createElement('span');artist.textContent=' · '+result.artist;credit.append(artist);}
-    }
-    node.dataset.done='1';
+async function loadImageNode(node){
+  if(!node||node.dataset.loading==='1'||node.dataset.done==='1')return;
+  node.dataset.loading='1';
+  const result=await findCommonsImage(node.dataset.commonsSearch);
+  if(!node.isConnected)return;
+  if(!result){node.textContent='IMAGE UNAVAILABLE';node.dataset.done='1';node.dataset.loading='';return;}
+  const img=document.createElement('img');img.loading='lazy';img.alt=node.dataset.commonsSearch;img.src=result.url;
+  img.onerror=()=>{img.remove();node.textContent='IMAGE UNAVAILABLE';node.dataset.done='1';};
+  const credit=img.closest('.card')?.querySelector('.image-credit');
+  node.replaceWith(img);
+  const card=img.closest('.card');
+  const creditNode=card?.querySelector('.image-credit');
+  if(creditNode){
+    const link=document.createElement('a');link.href=result.page;link.target='_blank';link.rel='noopener';link.textContent='Image source · '+result.license;creditNode.replaceChildren(link);
+    if(result.artist){const artist=document.createElement('span');artist.textContent=' · '+result.artist;creditNode.append(artist);}
   }
-},{rootMargin:'900px'});
+  node.dataset.done='1';
+}
+function hydrateCommonsImages(){
+  const nodes=[...document.querySelectorAll('[data-commons-search]')].filter(n=>!n.dataset.done&&!n.dataset.loading);
+  if(typeof IntersectionObserver==='undefined'){nodes.forEach(loadImageNode);return;}
+  nodes.forEach(node=>{if(node.dataset.observed)return;node.dataset.observed='1';imageObserver.observe(node);});
+}
+const imageObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{if(entry.isIntersecting){imageObserver.unobserve(entry.target);loadImageNode(entry.target);}});
+},{rootMargin:'1200px'});
 
 const baseRender=render;
 render=function(){try{baseRender();hydrateCommonsImages();}catch(error){console.error('Grid Gacha render error:',error);toast('A display error occurred. Refresh the page.');}};
