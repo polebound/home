@@ -61,9 +61,9 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 <section id="home">
 <div class="hero"><div class="hero-main"><div class="eyebrow">The racing collection game</div><h1>BUILD YOUR<br>LEGACY.</h1><p>Collect legendary drivers, iconic cars and constructors from across Formula racing history. Find your favourites. Build your ultimate lineup.</p><button class="primary" onclick="document.getElementById('packs-section').scrollIntoView({behavior:'smooth'})">OPEN A PACK ↗</button></div><div class="hero-side"><div><div class="eyebrow">YOUR GARAGE</div><div class="stat" id="ownedStat">0 <span class="muted">CARDS</span></div><p class="muted">Every era. Every legend. Your collection.</p></div><div class="rowline"><span class="muted">Teams assembled</span><b id="teamStat">0</b></div><div class="rowline"><span class="muted">Collection value</span><b id="valueStat">0 CR</b></div></div></div>
 <div id="packs-section" class="section-head"><div><h2>Card packs</h2><p>Three cards per pack. Higher tiers are rarer.</p></div><span class="muted">VIRTUAL CREDITS</span></div><div class="packs">
-<div class="pack" style="--glow:#ed18342b"><div><div class="eyebrow">STARTER SERIES</div><h3>Grid Starter</h3><p class="muted">A mix of drivers, cars and teams.</p></div><div><div class="price">500 CR</div><button class="primary" onclick="openPack('starter')">OPEN PACK</button></div></div>
-<div class="pack" style="--glow:#8bc7ff2b"><div><div class="eyebrow">PREMIUM SERIES</div><h3>Race Winners</h3><p class="muted">Improved odds for SR and SSR cards.</p></div><div><div class="price">1,000 CR</div><button class="primary" onclick="openPack('premium')">OPEN PACK</button></div></div>
-<div class="pack" style="--glow:#f4c96b33"><div><div class="eyebrow">LEGENDS SERIES</div><h3>Hall of Fame</h3><p class="muted">A chance at the rarest legends.</p></div><div><div class="price">2,000 CR</div><button class="primary" onclick="openPack('legend')">OPEN PACK</button></div></div></div>
+<div class="pack" style="--glow:#ed18342b"><div><div class="eyebrow">STARTER SERIES</div><h3>Grid Starter</h3><p class="muted">A mix of drivers, cars and teams.</p></div><div><div class="price">500 CR</div><button class="primary" data-pack="starter">OPEN PACK</button></div></div>
+<div class="pack" style="--glow:#8bc7ff2b"><div><div class="eyebrow">PREMIUM SERIES</div><h3>Race Winners</h3><p class="muted">Improved odds for SR and SSR cards.</p></div><div><div class="price">1,000 CR</div><button class="primary" data-pack="premium">OPEN PACK</button></div></div>
+<div class="pack" style="--glow:#f4c96b33"><div><div class="eyebrow">LEGENDS SERIES</div><h3>Hall of Fame</h3><p class="muted">A chance at the rarest legends.</p></div><div><div class="price">2,000 CR</div><button class="primary" data-pack="legend">OPEN PACK</button></div></div></div>
 <div class="section-head"><div><h2>Recently collected</h2><p>Your latest pulls.</p></div><button class="quiet" onclick="showView('collection')">VIEW ALL →</button></div><div id="recentCards" class="cards"><div class="empty">Your next legend is waiting.</div></div>
 </section>
 <section id="collection" class="hidden"><div class="section-head"><div><h2>Card shelf</h2><p>Manage your collection. Sell cards for virtual credits.</p></div><b id="collectionCount">0 cards</b></div><div class="shelf-tools"><input id="shelfSearch" type="search" placeholder="Search drivers, cars or teams…" aria-label="Search your card collection"><span class="muted" style="font-size:12px">Find a card in your garage</span></div><div class="tabs" id="filters"><button class="active" data-filter="all">All</button><button data-filter="Driver">Drivers</button><button data-filter="Car">Cars</button><button data-filter="Team">Teams</button></div><div id="shelf" class="cards"><div class="empty">No cards yet. Open a pack to start collecting.</div></div></section>
@@ -257,7 +257,7 @@ async function showSeasonStandings(season){
 document.getElementById('databaseSearch').addEventListener('input',e=>{databaseQuery=e.target.value.toLowerCase();databaseLimit=60;renderDatabase();});
 document.querySelectorAll('#databaseFilters button').forEach(b=>b.onclick=()=>{databaseFilter=b.dataset.dbfilter;databaseLimit=60;document.querySelectorAll('#databaseFilters button').forEach(x=>x.classList.toggle('active',x===b));renderDatabase();});
 
-let state=JSON.parse(localStorage.getItem('gridGachaSave')||'null')||{credits:2500,owned:[],teams:[],lineup:{team:null,driver1:null,driver2:null,car:null}};
+let state;try{state=JSON.parse(localStorage.getItem('gridGachaSave')||'null')}catch(error){console.warn('Could not read local save:',error);state=null}if(!state||typeof state!=='object'||Array.isArray(state))state={credits:2500,owned:[],teams:[],lineup:{team:null,driver1:null,driver2:null,car:null}};if(!Number.isFinite(Number(state.credits)))state.credits=2500;
 state.owned=Array.isArray(state.owned)?state.owned:[];
 state.teams=Array.isArray(state.teams)?state.teams:[];
 state.lineup=state.lineup||{team:null,driver1:null,driver2:null,car:null};
@@ -286,8 +286,12 @@ function closeAccount(){}
 const save=()=>{try{localStorage.setItem('gridGachaSave',JSON.stringify(state));}catch(e){console.error('Local save failed',e);toast('Save storage is full.');}render()};
 function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2200)}
 function showView(v){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 document.addEventListener('click',event=>{
+  const navButton=event.target.closest('nav button[data-view]');
+  if(navButton){event.preventDefault();showView(navButton.dataset.view);return;}
+  const packButton=event.target.closest('[data-pack]');
+  if(packButton){event.preventDefault();openPack(packButton.dataset.pack);return;}
   const button=event.target.closest('[data-action]');
   if(!button)return;
   const action=button.dataset.action;
@@ -382,9 +386,8 @@ const imageObserver=new IntersectionObserver(async entries=>{
 },{rootMargin:'250px'});
 
 const baseRender=render;
-render=function(){baseRender();hydrateCommonsImages();};
-render();
-render();
+render=function(){try{baseRender();hydrateCommonsImages();}catch(error){console.error('Grid Gacha render error:',error);toast('A display error occurred. Refresh the page.');}};
+try{render();}catch(error){console.error('Grid Gacha startup error:',error);}
 loadHistoricalDatabase();
 loadF1DBTechnicalArchive();
 </script></body></html>
