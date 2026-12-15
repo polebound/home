@@ -7,9 +7,9 @@
 <style>
 :root{--bg:#080a0e;--panel:#121720;--line:#29313d;--muted:#9aa5b4;--red:#ed1834;--white:#f4f6f8;--gold:#f4c96b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#29202a 0,transparent 42%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,sans-serif}button{font:inherit;cursor:pointer;border:0}header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,72px);border-bottom:1px solid var(--line);position:sticky;top:0;background:#090b10eF;backdrop-filter:blur(16px);z-index:5}.brand{font-weight:1000;letter-spacing:-1.5px;font-size:24px}.brand span{color:var(--red)}nav{display:flex;gap:8px}nav button,.quiet{background:transparent;color:var(--muted);padding:10px 13px;border-radius:9px}nav button.active,nav button:hover{background:#202733;color:white}.credits{background:#202733;border:1px solid #354050;border-radius:30px;padding:8px 14px;font-weight:800}.credits b{color:var(--gold)}main{max-width:1240px;margin:auto;padding:34px 22px 80px}.hero{display:grid;grid-template-columns:1.4fr .8fr;gap:20px;margin-bottom:28px}.hero-main,.hero-side,.panel{background:linear-gradient(135deg,#171d27,#10141c);border:1px solid var(--line);border-radius:18px;padding:clamp(22px,4vw,42px);overflow:hidden;position:relative}.eyebrow{color:#ff687c;font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(36px,6vw,68px);line-height:.98;letter-spacing:-3px;margin:14px 0}.hero p{color:var(--muted);max-width:520px}.hero-main:after{content:"";position:absolute;width:330px;height:330px;border:48px solid #ed183412;border-radius:50%;right:-110px;bottom:-210px}.primary{background:var(--red);color:white;border-radius:10px;padding:12px 18px;font-weight:900;box-shadow:0 8px 28px #ed18343d}.primary:hover{filter:brightness(1.12);transform:translateY(-1px)}.secondary{background:#252e3a;color:white;border:1px solid #394554;border-radius:10px;padding:11px 15px;font-weight:800}.hero-side{display:flex;flex-direction:column;justify-content:space-between}.stat{font-size:38px;font-weight:950;letter-spacing:-2px}.muted{color:var(--muted)}.section-head{display:flex;align-items:end;justify-content:space-between;margin:28px 0 14px}.section-head h2{margin:0;font-size:24px;letter-spacing:-.8px}.section-head p{margin:3px 0 0;color:var(--muted);font-size:13px}.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pack{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px;min-height:180px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}.pack:before{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-55px;top:-65px;background:var(--glow,#ed18342b);filter:blur(2px)}.pack h3{margin:5px 0;font-size:20px}.pack .price{font-weight:900;color:var(--gold)}.pack button{align-self:flex-start;z-index:1}.content-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{padding:22px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:13px}.card{--accent:#a6b2c3;min-height:225px;border-radius:14px;padding:13px;border:1px solid color-mix(in srgb,var(--accent),transparent 48%);background:linear-gradient(145deg,color-mix(in srgb,var(--accent),#111 86%),#10141b 62%);position:relative;overflow:hidden;transition:.25s transform,.25s box-shadow;animation:rise .45s both}.card:hover{transform:translateY(-6px) rotateX(2deg);box-shadow:0 15px 38px #0009,0 0 18px color-mix(in srgb,var(--accent),transparent 70%)}.card:after{content:"";position:absolute;inset:-60% -100%;background:linear-gradient(110deg,transparent 42%,#ffffff16 49%,transparent 56%);transform:translateX(-60%);animation:foil 5s infinite}.card .tag{font-size:9px;letter-spacing:1.5px;font-weight:1000;color:var(--accent)}.card .portrait{height:95px;border-radius:9px;margin:10px 0;background:linear-gradient(135deg,#29313d,#121720);display:grid;place-items:center;font-size:34px;font-weight:1000;overflow:hidden}.portrait img{width:100%;height:100%;object-fit:cover}.card h3{font-size:16px;margin:0}.card small{color:var(--muted)}.card .bottom{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:11px}.card button{background:#27313d;color:white;padding:6px 9px;border-radius:7px;font-size:11px}.UR{--accent:#f4c96b}.SSR{--accent:#d8a6ff}.SR{--accent:#8bc7ff}.R{--accent:#a9b5c4}@keyframes foil{0%,65%{transform:translateX(-65%)}100%{transform:translateX(65%)}}@keyframes rise{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:none}}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#202733;color:var(--muted);padding:8px 12px;border-radius:8px}.tabs button.active{background:#ed1834;color:white}.team-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0}.slot{border:1px dashed #495565;border-radius:10px;padding:13px 8px;text-align:center;min-height:80px;color:var(--muted);font-size:12px}.slot strong{display:block;color:white;margin-top:5px}.rowline{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.hidden{display:none!important}.note{font-size:12px;color:var(--muted);margin-top:20px}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#242d39;border:1px solid #495565;padding:12px 18px;border-radius:10px;z-index:10;box-shadow:0 8px 35px #0009}.empty{color:var(--muted);padding:22px;text-align:center;border:1px dashed var(--line);border-radius:12px}@media(max-width:760px){header{padding:0 14px}.hero{grid-template-columns:1fr}.packs{grid-template-columns:1fr}.content-grid{grid-template-columns:1fr}nav{gap:0}nav button{padding:8px;font-size:12px}.team-slots{grid-template-columns:repeat(2,1fr)}}
-</style></head>
+.account-modal{position:fixed;inset:0;background:#030509d9;backdrop-filter:blur(9px);z-index:20;display:grid;place-items:center;padding:18px}.account-box{width:min(430px,100%);background:#151c26;border:1px solid #3a4655;border-radius:18px;padding:24px;box-shadow:0 25px 90px #000b}.account-box input{width:100%;background:#0c1118;border:1px solid #394554;color:white;border-radius:9px;padding:12px;margin:7px 0 13px;font:inherit}.account-box label{font-size:12px;color:#aab4c2}.account-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.credit-line{font-size:10px;color:#aab4c2;margin-top:4px}.credit-line a{color:#d3dce8}.image-credit{font-size:9px;color:#aab4c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}.image-credit a{color:#c4d2e3}.account-status{color:#aab4c2;font-size:12px;margin:8px 0 14px}@media(max-width:520px){#accountButton{padding:8px;font-size:11px}}\n</style><script src="supabase-config.js"></script></head>
 <body>
-<header><div class="brand">GRID<span>GACHA</span></div><nav><button class="active" data-view="home">Home</button><button data-view="collection">Collection</button><button data-view="team">My Team</button></nav><div class="credits">◈ <b id="credits">2,500</b></div></header>
+<header><div class="brand">GRID<span>GACHA</span></div><nav><button class="active" data-view="home">Home</button><button data-view="collection">Collection</button><button data-view="team">My Team</button></nav><div style="display:flex;align-items:center;gap:10px"><button class="secondary" id="accountButton" onclick="openAccount()">SIGN IN</button><div class="credits">◈ <b id="credits">2,500</b></div></div></header>
 <main>
 <section id="home">
 <div class="hero"><div class="hero-main"><div class="eyebrow">The racing collection game</div><h1>BUILD YOUR<br>LEGACY.</h1><p>Collect legendary drivers, iconic cars and constructors from across Formula racing history. Find your favourites. Build your ultimate lineup.</p><button class="primary" onclick="document.getElementById('packs-section').scrollIntoView({behavior:'smooth'})">OPEN A PACK ↗</button></div><div class="hero-side"><div><div class="eyebrow">YOUR GARAGE</div><div class="stat" id="ownedStat">0 <span class="muted">CARDS</span></div><p class="muted">Every era. Every legend. Your collection.</p></div><div class="rowline"><span class="muted">Teams assembled</span><b id="teamStat">0</b></div><div class="rowline"><span class="muted">Collection value</span><b id="valueStat">0 CR</b></div></div></div>
@@ -22,7 +22,19 @@
 <section id="collection" class="hidden"><div class="section-head"><div><h2>Card shelf</h2><p>Manage your collection. Sell cards for virtual credits.</p></div><b id="collectionCount">0 cards</b></div><div class="tabs" id="filters"><button class="active" data-filter="all">All</button><button data-filter="Driver">Drivers</button><button data-filter="Car">Cars</button><button data-filter="Team">Teams</button></div><div id="shelf" class="cards"><div class="empty">No cards yet. Open a pack to start collecting.</div></div></section>
 <section id="team" class="hidden"><div class="section-head"><div><h2>Team builder</h2><p>Choose one constructor, two drivers and one car.</p></div><button class="secondary" onclick="clearTeam()">CLEAR LINEUP</button></div><div class="panel"><div class="eyebrow">YOUR RACE SQUAD</div><div class="team-slots" id="teamSlots"></div><div class="rowline"><span class="muted">Lineup value</span><b id="lineupValue">0 CR</b></div><div style="display:flex;gap:10px;margin-top:15px;flex-wrap:wrap"><button class="primary" onclick="saveTeam()">SAVE TEAM</button><button class="secondary" onclick="sellTeam()">SELL COMPLETE TEAM (+25% BONUS)</button></div></div><div class="section-head"><div><h2>Available cards</h2><p>Select a card to fill the next matching slot.</p></div></div><div id="teamCards" class="cards"></div><div class="section-head"><div><h2>Saved teams</h2><p>Sell a full lineup as one collection.</p></div></div><div id="savedTeams"></div></section>
 <p class="note">Grid Gacha is an unofficial fan-made collectible game and is not affiliated with, endorsed by, or sponsored by Formula 1, the FIA or any racing team. Names and historical facts are used for identification. Images may be sourced from Wikimedia Commons; check each file's licence before reuse. Sources: Formula 1 official website, FIA historical records and Wikimedia Commons. Progress is saved in this browser only; online accounts and cloud saves are not enabled yet.</p>
-</main><div id="toast" class="toast hidden"></div>
+</main><div id="accountModal" class="account-modal hidden" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+  <div class="account-box">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="eyebrow">PLAYER PROFILE</div><button class="quiet" onclick="closeAccount()">CLOSE ✕</button></div>
+    <h2 id="accountTitle" style="margin:8px 0">Your Grid Gacha account</h2>
+    <p class="muted" style="font-size:13px">Sign in to sync your cards, credits and teams across devices.</p>
+    <div id="accountStatus" class="account-status">Cloud saves are not configured yet.</div>
+    <label for="accountEmail">EMAIL</label><input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com">
+    <label for="accountPassword">PASSWORD</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+    <div class="account-actions"><button class="primary" onclick="accountSignIn()">SIGN IN</button><button class="secondary" onclick="accountSignUp()">CREATE ACCOUNT</button><button class="quiet" onclick="accountSignOut()">SIGN OUT</button></div>
+    <p class="note">Use your own email and a unique password. Grid Gacha never asks you to share your password with anyone.</p>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
 <script>
 const DB=[
 {id:'d1',name:'Michael Schumacher',type:'Driver',era:'1990s–2000s',team:'Ferrari',rarity:'UR',value:1600,number:'7',img:'https://commons.wikimedia.org/wiki/Special:FilePath/Michael_Schumacher_2005_USGP.jpg'},
@@ -46,7 +58,75 @@ const DB=[
 {id:'t6',name:'Lotus',type:'Team',era:'1958–1994',team:'United Kingdom',rarity:'SR',value:700,number:'7'}
 ];
 let state=JSON.parse(localStorage.getItem('gridGachaSave')||'null')||{credits:2500,owned:[],teams:[],lineup:{team:null,driver1:null,driver2:null,car:null}};
-const $=id=>document.getElementById(id);const save=()=>{localStorage.setItem('gridGachaSave',JSON.stringify(state));render()};
+let supabaseClient=null, currentUser=null, cloudReady=false, cloudTimer=null;
+const SUPABASE_CONFIG=window.GRID_GACHA_CONFIG||{};
+async function initAccounts(){
+  if(!SUPABASE_CONFIG.url||!SUPABASE_CONFIG.anonKey||SUPABASE_CONFIG.url.includes('YOUR_')||SUPABASE_CONFIG.anonKey.includes('YOUR_')){
+    $('accountStatus').textContent='Cloud accounts need your Supabase project URL and publishable key. Local play still works.';
+    return;
+  }
+  try{
+    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+    supabaseClient=createClient(SUPABASE_CONFIG.url,SUPABASE_CONFIG.anonKey);
+    cloudReady=true;
+    const {data:{session}}=await supabaseClient.auth.getSession();
+    if(session){currentUser=session.user;await loadCloudSave();}
+    updateAccountButton();
+    supabaseClient.auth.onAuthStateChange(async(_event,session)=>{
+      currentUser=session?.user||null;updateAccountButton();
+      if(currentUser)await loadCloudSave();
+      else $('accountStatus').textContent='Signed out. This browser keeps its local save.';
+    });
+  }catch(e){$('accountStatus').textContent='Could not connect to account service. Check the Supabase settings.';console.error(e);}
+}
+function updateAccountButton(){
+  $('accountButton').textContent=currentUser?(currentUser.email.split('@')[0].slice(0,14)+' · ACCOUNT'):'SIGN IN';
+  $('accountStatus').textContent=currentUser?'Signed in as '+currentUser.email+'. Cloud sync is active.':(cloudReady?'Not signed in. Sign in or create an account.':'Cloud accounts are not configured yet.');
+}
+function openAccount(){$('accountModal').classList.remove('hidden');}
+function closeAccount(){$('accountModal').classList.add('hidden');}
+async function accountSignUp(){
+  if(!supabaseClient)return toast('Accounts are not configured yet. See SUPABASE_SETUP.md.');
+  const email=$('accountEmail').value.trim(),password=$('accountPassword').value;
+  if(!email||password.length<8)return toast('Enter an email and a password of at least 8 characters.');
+  const {data,error}=await supabaseClient.auth.signUp({email,password});
+  if(error)return toast(error.message);
+  if(data.session){currentUser=data.user;await loadCloudSave();updateAccountButton();toast('Account created.');}
+  else toast('Check your email to confirm your account.');
+}
+async function accountSignIn(){
+  if(!supabaseClient)return toast('Accounts are not configured yet. See SUPABASE_SETUP.md.');
+  const email=$('accountEmail').value.trim(),password=$('accountPassword').value;
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error)return toast(error.message);
+  currentUser=data.user;await loadCloudSave();updateAccountButton();closeAccount();toast('Signed in. Cloud save loaded.');
+}
+async function accountSignOut(){
+  if(!supabaseClient)return toast('Accounts are not configured yet.');
+  const {error}=await supabaseClient.auth.signOut();
+  if(error)return toast(error.message);
+  currentUser=null;updateAccountButton();closeAccount();toast('Signed out. Local save remains on this device.');
+}
+async function loadCloudSave(){
+  if(!supabaseClient||!currentUser)return;
+  const {data,error}=await supabaseClient.from('game_saves').select('save_data').eq('user_id',currentUser.id).maybeSingle();
+  if(error){$('accountStatus').textContent='Signed in, but cloud save table is not ready. Follow SUPABASE_SETUP.md.';return;}
+  if(data?.save_data){state=data.save_data;localStorage.setItem('gridGachaSave',JSON.stringify(state));render();}
+  else await cloudSave();
+  $('accountStatus').textContent='Signed in as '+currentUser.email+'. Cloud sync is active.';
+}
+async function cloudSave(){
+  if(!supabaseClient||!currentUser)return;
+  clearTimeout(cloudTimer);
+  cloudTimer=setTimeout(async()=>{
+    const snapshot=JSON.parse(JSON.stringify(state));
+    const {error}=await supabaseClient.from('game_saves').upsert({user_id:currentUser.id,save_data:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+    if(error){$('accountStatus').textContent='Cloud sync issue: check the database setup.';console.error(error);}
+    else $('accountStatus').textContent='Signed in as '+currentUser.email+'. Cloud sync is up to date.';
+  },500);
+}
+
+const $=id=>document.getElementById(id);const save=()=>{localStorage.setItem('gridGachaSave',JSON.stringify(state));render();cloudSave()};
 function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2200)}
 function showView(v){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
