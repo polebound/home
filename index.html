@@ -485,7 +485,19 @@ const DRIVER_TIERS={
  'Ayrton Senna':'Epic','Max Verstappen':'Epic','Sebastian Vettel':'Epic','Fernando Alonso':'Epic','Niki Lauda':'Epic','Jackie Stewart':'Epic','Jim Clark':'Epic','Emerson Fittipaldi':'Epic','Nelson Piquet':'Epic','Mika Hakkinen':'Epic','Kimi Raikkonen':'Epic','Jenson Button':'Epic','Nico Rosberg':'Epic',
  'Charles Leclerc':'Rare','Lando Norris':'Rare','Oscar Piastri':'Rare','George Russell':'Rare','Carlos Sainz':'Rare','Daniel Ricciardo':'Rare','Sergio Perez':'Rare','Pierre Gasly':'Rare','Esteban Ocon':'Rare','Valtteri Bottas':'Rare'
 };
-function getTier(card){if(card.type==='Driver')return DRIVER_TIERS[card.name]||'Common';const r=card.rarity||'R';return ({R:'Common',SR:'Rare',SSR:'Epic',UR:'Legendary',Common:'Common',Rare:'Rare',Epic:'Epic',Legendary:'Legendary'})[r]||'Common';}
+function getTier(card){
+ if(card.type==='Driver')return DRIVER_TIERS[card.name]||'Common';
+ if(card.type==='Principal'){
+  // Spread principal cards across all four tiers so one low-rarity entry cannot dominate 70% of pulls.
+  const list=DB.filter(c=>c.type==='Principal').slice().sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  const hash=value=>{let h=2166136261;for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+  const ranked=list.slice().sort((a,b)=>hash(a.id)-hash(b.id));
+  const rank=ranked.findIndex(c=>c.id===card.id),share=(ranked.length?rank/ranked.length:0);
+  return share<0.70?'Common':share<0.90?'Rare':share<0.98?'Epic':'Legendary';
+ }
+ const r=card.rarity||'R';
+ return ({R:'Common',SR:'Rare',SSR:'Epic',UR:'Legendary',Common:'Common',Rare:'Rare',Epic:'Epic',Legendary:'Legendary'})[r]||'Common';
+}
 function rollTier(rates){let roll=Math.random()*100,total=0;for(const tier of ['Common','Rare','Epic','Legendary']){total+=rates[tier];if(roll<total)return tier;}return 'Common';}
 function openSelectionBox(type){
   const prices={Driver:250,Car:300,Team:220,Principal:180,Overall:120};
