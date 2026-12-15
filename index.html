@@ -360,7 +360,7 @@ async function loadHistoricalDatabase(){
 }
 
 async function loadF1DBTechnicalArchive(){
- const cacheKey='gridGachaF1DBTechnical_v9',cacheVersion='f1db-raw-season-entrants-v1';
+ const cacheKey='gridGachaF1DBTechnical_v10',cacheVersion='f1db-raw-season-entrants-v2';
  const teamNames={'alfa-romeo':'Alfa Romeo','red-bull':'Red Bull','mclaren':'McLaren','toro-rosso':'Toro Rosso','force-india':'Force India','racing-point':'Racing Point','aston-martin':'Aston Martin','haas':'Haas','sauber':'Sauber','benetton':'Benetton','brabham':'Brabham','tyrrell':'Tyrrell','lotus':'Lotus','mercedes':'Mercedes','williams':'Williams','ferrari':'Ferrari','renault':'Renault','jordan':'Jordan','minardi':'Minardi','brawn':'Brawn','alphatauri':'AlphaTauri','alpine':'Alpine','rb':'Racing Bulls','visa-cash-app-rb':'Racing Bulls'};
  const humanTeam=id=>teamNames[id]||String(id||'Formula 1').split('-').map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(' ');
  const makeName=(id,teamId)=>{
@@ -372,8 +372,10 @@ async function loadF1DBTechnicalArchive(){
  const addRows=rows=>{
   for(const row of rows){
    const existing=DB.find(c=>c.id===row.id||(c.type===row.type&&String(c.name).toLowerCase()===row.name.toLowerCase()));
-   if(!existing){row.value=usdCardValue(row);DB.push(row);}
-   else if(row.type==='Car'){existing.years=row.years||existing.years||[];existing.year=row.year||existing.year||null;existing.era=row.era||existing.era;existing.team=row.team||existing.team;existing.teams=row.teams||existing.teams||[];}
+   const valuation=usdCardValuation(row);row.value=valuation.value;row.historicalValue=valuation.historicalValue;row.valuationBasis=valuation.basis;
+   if(!existing)DB.push(row);
+   else if(row.type==='Car'){existing.years=row.years||existing.years||[];existing.year=row.year||existing.year||null;existing.era=row.era||existing.era;existing.team=row.team||existing.team;existing.teams=row.teams||existing.teams||[];const updated=usdCardValuation(existing);existing.value=updated.value;existing.historicalValue=updated.historicalValue;existing.valuationBasis=updated.basis;}
+   else if(row.type==='Team'){const updated=usdCardValuation(existing);existing.value=updated.value;existing.historicalValue=updated.historicalValue;existing.valuationBasis=updated.basis;}
   }
  };
  const finish=rows=>{
@@ -479,6 +481,18 @@ let state;try{state=JSON.parse(localStorage.getItem('gridGachaSave')||'null')}ca
 if(state.currencyVersion!==1){const oldBalance=Math.max(0,Number(state.credits)||2500);state.credits=Math.max(10000000000,oldBalance*4000000);const cv=c=>{if(c&&['Driver','Car','Team','Principal','Overall'].includes(c.type))c.value=usdCardValue(c);};(state.owned||[]).forEach(cv);(state.teams||[]).forEach(t=>{(t.cards||[]).forEach(cv);t.value=(t.cards||[]).reduce((a,c)=>a+(Number(c.value)||0),0);});state.currencyVersion=1;}
 state.owned=Array.isArray(state.owned)?state.owned:[];
 state.teams=Array.isArray(state.teams)?state.teams:[];
+if(state.valuationVersion!==2){
+ const revalue=c=>{
+  if(!c||!['Driver','Car','Team','Principal','Overall'].includes(c.type))return;
+  const base=usdCardValue(c),multiplier=Math.max(1,Number(c.upgradeValueMultiplier)||1);
+  if(c.marketBaseValue){c.marketBaseValue=base;c.value=Math.round(base*multiplier);}else c.value=base;
+  const v=usdCardValuation(c);c.historicalValue=v.historicalValue;c.valuationBasis=v.basis;
+ };
+ (state.owned||[]).forEach(revalue);
+ (state.teams||[]).forEach(t=>{(t.cards||[]).forEach(revalue);t.value=(t.cards||[]).reduce((sum,c)=>sum+(Number(c.value)||0),0);});
+ state.valuationVersion=2;
+ try{localStorage.setItem('gridGachaSave',JSON.stringify(state));}catch(e){}
+}
 state.lineup=Object.assign({team:null,driver1:null,driver2:null,car:null,principal:null},state.lineup||{});
 function reconcilePackagedCards(){const packaged=new Set(state.teams.flatMap(t=>(Array.isArray(t.cards)?t.cards:[]).map(c=>c&&c.uid).filter(Boolean)));if(packaged.size){state.owned=state.owned.filter(c=>!packaged.has(c.uid));for(const key of Object.keys(state.lineup))if(packaged.has(state.lineup[key]))state.lineup[key]=null;}}
 reconcilePackagedCards();
