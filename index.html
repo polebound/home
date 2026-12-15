@@ -235,7 +235,46 @@ const DB=[
 {"id":"principal-hist-47","name":"John Barnard","type":"Principal","era":"1980s–1990s","team":"Ferrari / McLaren technical leadership","rarity":"SR","value":650,"number":"TP"}
 ];
 const USD_DRIVER_EARNINGS={'Max Verstappen':72500000,'Lewis Hamilton':71500000,'Lando Norris':44500000,'Charles Leclerc':31500000,'George Russell':29500000,'Kimi Antonelli':29000000,'Fernando Alonso':24500000,'Oscar Piastri':17000000,'Pierre Gasly':12500000,'Lance Stroll':12000000,'Carlos Sainz':13000000,'Alex Albon':12000000,'Sergio Perez':8000000,'Nico Hulkenberg':7000000,'Esteban Ocon':7000000,'Isack Hadjar':5000000,'Valtteri Bottas':5000000,'Gabriel Bortoleto':2000000,'Oliver Bearman':1000000,'Liam Lawson':1000000,'Franco Colapinto':750000,'Arvid Lindblad':750000,'Michael Schumacher':250000000,'Ayrton Senna':250000000,'Sebastian Vettel':100000000,'Niki Lauda':150000000,'Romain Grosjean':2500000};
-function usdCardValue(c){const n=String(c?.name||''),t=c?.type,r=String(c?.rarity||'R').toUpperCase();if(t==='Driver')return USD_DRIVER_EARNINGS[n]||({UR:250000000,SSR:120000000,SR:45000000,R:12000000}[r]||12000000);if(t==='Team'){const x=n.toLowerCase();if(x.includes('ferrari'))return 6500000000;if(x.includes('mclaren'))return 4500000000;if(x.includes('mercedes')||x.includes('red bull'))return 3500000000;if(x.includes('williams'))return 1000000000;if(x.includes('lotus'))return 450000000;return 150000000;}if(t==='Car'){const x=n.toLowerCase();if(x.includes('f2004'))return 15000000;if(x.includes('mp4/4'))return 12000000;if(x.includes('rb19'))return 25000000;if(x.includes('w11'))return 18000000;if(x.includes('sf-25'))return 20000000;if(x.includes('hrt'))return 2000000;return ({UR:30000000,SSR:18000000,SR:8000000,R:2500000}[r]||5000000);}if(t==='Principal'){const x=n.toLowerCase();if(x.includes('toto wolff'))return 80000000;if(x.includes('jean todt'))return 60000000;if(x.includes('ron dennis'))return 75000000;if(x.includes('frank williams'))return 50000000;if(x.includes('christian horner'))return 60000000;return ({UR:40000000,SSR:25000000,SR:12000000,R:5000000}[r]||10000000);}if(t==='Overall')return 50000000;return Number(c?.value)||0;}
+function usdCardValue(c){
+ const n=String(c?.name||''),x=n.toLowerCase(),t=c?.type,r=String(c?.rarity||'R').toUpperCase();
+ if(t==='Driver')return USD_DRIVER_EARNINGS[n]||({UR:250000000,SSR:120000000,SR:45000000,R:12000000}[r]||12000000);
+ if(t==='Team'){
+  // Current 2026 enterprise-value estimates; historic/non-grid constructors use separate legacy estimates.
+  const current=[
+   [/ferrari/,9500000000],[/mercedes/,9200000000],[/mclaren/,7600000000],[/red bull/,6600000000],
+   [/aston martin/,4750000000],[/audi|sauber/,3800000000],[/williams/,3500000000],
+   [/alpine|renault/,3400000000],[/racing bulls|alphatauri|toro rosso/,3300000000],
+   [/cadillac/,3000000000],[/haas/,2800000000]
+  ];
+  const match=current.find(([pattern])=>pattern.test(x));if(match)return match[1];
+  if(/brawn/.test(x))return 1200000000;
+  if(/lotus/.test(x))return 1000000000;
+  if(/jordan|benetton|tyrrell|brabham/.test(x))return 850000000;
+  if(/toyota|honda|force india|racing point/.test(x))return 700000000;
+  if(/minardi|caterham|hrt|hispania|super aguri|spyker/.test(x))return 300000000;
+  return ({UR:1200000000,SSR:850000000,SR:550000000,R:300000000}[r]||450000000);
+ }
+ if(t==='Car'){
+  if(x.includes('f2004'))return 15000000;if(x.includes('mp4/4'))return 12000000;if(x.includes('rb19'))return 25000000;if(x.includes('w11'))return 18000000;if(x.includes('sf-25'))return 20000000;if(x.includes('hrt'))return 2000000;
+  return ({UR:30000000,SSR:18000000,SR:8000000,R:2500000}[r]||5000000);
+ }
+ if(t==='Principal'){
+  if(x.includes('toto wolff'))return 180000000;
+  if(x.includes('jean todt'))return 150000000;
+  if(x.includes('ron dennis'))return 200000000;
+  if(x.includes('frank williams'))return 120000000;
+  if(x.includes('christian horner'))return 130000000;
+  if(x.includes('zak brown'))return 110000000;
+  if(x.includes('ross brawn'))return 100000000;
+  if(x.includes('andrea stella'))return 85000000;
+  if(x.includes('fred vasseur')||x.includes('frédéric vasseur'))return 75000000;
+  if(x.includes('colin chapman'))return 120000000;
+  if(x.includes('flavio briatore'))return 90000000;
+  return ({UR:100000000,SSR:75000000,SR:50000000,R:30000000}[r]||40000000);
+ }
+ if(t==='Overall')return 50000000;
+ return Number(c?.value)||0;
+}
 function formatUSD(v){const n=Number(v)||0,a=Math.abs(n);if(a>=1e9)return '$'+(n/1e9).toLocaleString('en-US',{maximumFractionDigits:2})+'B';if(a>=1e6)return '$'+(n/1e6).toLocaleString('en-US',{maximumFractionDigits:2})+'M';if(a>=1e3)return '$'+(n/1e3).toLocaleString('en-US',{maximumFractionDigits:1})+'K';return '$'+Math.round(n).toLocaleString('en-US');}
 DB.forEach(c=>{if(['Driver','Car','Team','Principal','Overall'].includes(c.type))c.value=usdCardValue(c);});
 
