@@ -275,116 +275,35 @@ async function loadHistoricalDatabase(){
 }
 
 async function loadF1DBTechnicalArchive(){
-  const cacheKey='gridGachaF1DBTechnical_v4';
-  const cacheVersion='f1db-chassis-years-1950-2026-v2';
-  const addRows=rows=>{
-    let added=0;
-    for(const row of rows){
-      if(!row||!row.name)continue;
-      const duplicate=DB.some(c=>c.id===row.id||(c.type===row.type&&c.name.toLowerCase()===row.name.toLowerCase()));
-      if(!duplicate){DB.push(row);added++;}
-      else if(row.type==='Car'){
-        const existing=DB.find(c=>c.id===row.id||(c.type===row.type&&c.name.toLowerCase()===row.name.toLowerCase()));
-        if(existing&&row.years?.length){existing.years=row.years;existing.year=row.year;existing.era=row.era;existing.team=row.team;}
-      }
-    }
-    return added;
-  };
-  const makeRows=(type,records,lookups={})=>{
-    const out=[];
-    for(const item of records||[]){
-      if(!item||!item.id)continue;
-      const name=item.fullName||item.name||[item.firstName,item.lastName].filter(Boolean).join(' ');
-      if(!name)continue;
-      const id='f1db-'+type.toLowerCase().replaceAll(' ','-')+'-'+item.id;
-      const maker=type==='Car'?(lookups.constructors?.[item.constructorId]||item.constructorId||'Formula 1'):
-        type==='Engine'?(lookups.engineManufacturers?.[item.engineManufacturerId]||item.engineManufacturerId||'Formula 1'):
-        item.nationalityCountryId||item.countryId||'Formula 1';
-      const wins=Number(item.totalRaceWins||item.totalChampionshipWins||0);
-      const rarity=wins>=30?'UR':wins>=10?'SSR':wins>=3?'SR':'R';
-      const value=type==='Car'?500:type==='Driver'?Math.max(260,300+wins*12):type==='Team'?Math.max(300,350+wins*10):300;
-      const years=type==='Car'?(lookups.chassisYears?.[item.id]||[]):[];
-      const year=years.length?Math.min(...years):null;
-      out.push({id,name,type,era:type==='Car'?(years.length?years.join(', '):'F1 chassis · year not indexed'):type==='Driver'?'F1 driver archive · 1950–2026':type==='Team'?'F1 constructor archive · 1950–2026':'F1 technical archive',team:maker,rarity,value,number:type==='Driver'?(item.permanentNumber||item.abbreviation||'F1'):type==='Car'?'CHASSIS':type==='Team'?'TEAM':'F1',year,years,externalUrl:item.url||''});
-    }
-    return out;
-  };
-  const buildRows=(data)=>{
-    const constructors=data.constructors||[],engineManufacturers=data.engineManufacturers||[];
-    const chassisYears={};
-    for(const row of data.seasonsEntrantsChassis||data.seasonsEntrantsChassisEntries||[]){
-      if(!row?.chassisId||!row.year)continue;
-      (chassisYears[row.chassisId] ||= new Set()).add(Number(row.year));
-    }
-    const lookups={
-      constructors:Object.fromEntries(constructors.map(x=>[x.id,x.name||x.fullName||x.id])),
-      engineManufacturers:Object.fromEntries(engineManufacturers.map(x=>[x.id,x.name||x.fullName||x.id])),
-      chassisYears:Object.fromEntries(Object.entries(chassisYears).map(([id,years])=>[id,[...years].sort((a,b)=>a-b)]))
-    };
-    return [
-      ...makeRows('Driver',data.drivers,lookups),
-      ...makeRows('Team',constructors,lookups),
-      ...makeRows('Car',data.chassis,lookups),
-      ...makeRows('Engine',data.engines,lookups),
-      ...makeRows('Engine Manufacturer',engineManufacturers,lookups),
-      ...makeRows('Tyre Manufacturer',data.tyreManufacturers,lookups)
-    ];
-  };
-  try{
-    const cached=localStorage.getItem(cacheKey);
-    if(cached){
-      const parsed=JSON.parse(cached);
-      const cachedCars=(parsed.rows||[]).filter(x=>x.type==='Car').length;
-      if(parsed.version===cacheVersion&&Array.isArray(parsed.rows)&&cachedCars>100){
-        addRows(parsed.rows);
-        $('databaseCount').textContent=DB.length.toLocaleString()+' F1 records';
-        renderDatabase();render();return;
-      }
-    }
-  }catch(e){}
-  try{
-    if(!window.JSZip){
-      await new Promise((resolve,reject)=>{
-        const script=document.createElement('script');
-        script.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
-        script.onload=resolve;script.onerror=()=>reject(new Error('Could not load archive reader'));
-        document.head.appendChild(script);
-      });
-    }
-    const urls=[
-      'https://github.com/f1db/f1db/releases/latest/download/f1db-json-single.zip',
-      'https://github.com/f1db/f1db/releases/download/v2026.23.0/f1db-json-single.zip',
-      'https://github.com/f1db/f1db/releases/download/v2026.23.0/f1db-json-splitted.zip'
-    ];
-    let zip=null,lastError=null;
-    for(const url of urls){
-      try{const response=await fetch(url);if(!response.ok)throw new Error('HTTP '+response.status);zip=await JSZip.loadAsync(await response.arrayBuffer());break;}
-      catch(error){lastError=error;}
-    }
-    if(!zip)throw lastError||new Error('F1DB archive unavailable');
-    let data={};
-    for(const [path,file] of Object.entries(zip.files)){
-      if(file.dir||!path.toLowerCase().endsWith('.json'))continue;
-      let parsed;try{parsed=JSON.parse(await file.async('string'));}catch(e){continue;}
-      if(parsed&&Array.isArray(parsed.chassis)){data=parsed;break;}
-      const p=path.toLowerCase();
-      const fields=['seasonsEntrantsChassis','engineManufacturers','tyreManufacturers','constructors','drivers','chassis','engines'];
-      const field=fields.find(key=>p.includes(key.toLowerCase().replace(/[A-Z]/g,m=>'-'+m.toLowerCase()))||p.includes(key.toLowerCase()));
-      if(!field)continue;
-      const records=Array.isArray(parsed)?parsed:Array.isArray(parsed[field])?parsed[field]:Object.values(parsed||{}).find(Array.isArray)||[];
-      data[field]=records;
-    }
-    const additions=buildRows(data);
-    const carCount=additions.filter(x=>x.type==='Car').length;
-    if(carCount<100)throw new Error('F1DB archive returned only '+carCount+' chassis records');
-    addRows(additions);
-    try{localStorage.setItem(cacheKey,JSON.stringify({version:cacheVersion,rows:additions}));}catch(e){}
-    $('databaseCount').textContent=DB.filter(x=>x.type==='Car').length.toLocaleString()+' F1 chassis · '+carCount.toLocaleString()+' loaded';
-    renderDatabase();render();
-  }catch(error){
-    console.warn('F1DB archive could not load:',error);
-    $('databaseCount').textContent='F1 chassis archive unavailable · '+(DB.filter(x=>x.type==='Car').length)+' loaded';
-  }
+ const cacheKey='gridGachaF1DBTechnical_v6',cacheVersion='f1db-2026-single-nested-season-v4';
+ const addRows=rows=>{let added=0;for(const row of rows){if(!row?.name)continue;const existing=DB.find(c=>c.id===row.id||(c.type===row.type&&c.name.toLowerCase()===row.name.toLowerCase()));if(!existing){DB.push(row);added++;}else if(row.type==='Car'){existing.years=row.years||existing.years||[];existing.year=row.year||existing.year||null;existing.era=row.era||existing.era;existing.team=row.team||existing.team;existing.teams=row.teams||existing.teams||[];}}return added;};
+ const buildRows=data=>{
+  const constructors=data.constructors||[],engineManufacturers=data.engineManufacturers||[];
+  const constructorNames=Object.fromEntries(constructors.map(x=>[x.id,x.name||x.fullName||x.id]));
+  const yearsByChassis={},teamsByChassis={};
+  // F1DB nests chassis usage in seasons.entrants[].constructors[].chassis[].
+  for(const season of data.seasons||[]){const year=Number(season.year);if(!year)continue;for(const entrant of season.entrants||[]){for(const entry of entrant.constructors||[]){const team=constructorNames[entry.constructorId]||entry.constructorId;for(const chassis of entry.chassis||[]){if(!chassis?.chassisId)continue;(yearsByChassis[chassis.chassisId]||=new Set()).add(year);(teamsByChassis[chassis.chassisId]||=new Set()).add(team);}}}}
+  const years=Object.fromEntries(Object.entries(yearsByChassis).map(([id,s])=>[id,[...s].sort((a,b)=>a-b)]));
+  const teams=Object.fromEntries(Object.entries(teamsByChassis).map(([id,s])=>[id,[...s]]));
+  const engineNames=Object.fromEntries(engineManufacturers.map(x=>[x.id,x.name||x.fullName||x.id]));
+  const make=(type,records)=>{const out=[];for(const item of records||[]){if(!item?.id)continue;const name=item.fullName||item.name||[item.firstName,item.lastName].filter(Boolean).join(' ');if(!name)continue;const id='f1db-'+type.toLowerCase().replaceAll(' ','-')+'-'+item.id;const ys=type==='Car'?(years[item.id]||[]):[];const ts=type==='Car'?(teams[item.id]||[]):[];const team=type==='Car'?(ts.join(' / ')||constructorNames[item.constructorId]||item.constructorId||'Formula 1'):type==='Engine'?(engineNames[item.engineManufacturerId]||item.engineManufacturerId||'Formula 1'):item.nationalityCountryId||item.countryId||'Formula 1';const wins=Number(item.totalRaceWins||item.totalChampionshipWins||0);const rarity=wins>=30?'UR':wins>=10?'SSR':wins>=3?'SR':'R';const value=type==='Car'?500:type==='Driver'?Math.max(260,300+wins*12):type==='Team'?Math.max(300,350+wins*10):300;out.push({id,name,type,era:type==='Car'?(ys.length?ys.join(', '):'F1 chassis · year not indexed'):type==='Driver'?'F1 driver archive · 1950–2026':type==='Team'?'F1 constructor archive · 1950–2026':'F1 technical archive',team,teams:ts,rarity,value,number:type==='Driver'?(item.permanentNumber||item.abbreviation||'F1'):type==='Car'?'CHASSIS':type==='Team'?'TEAM':'F1',year:ys[0]||null,years:ys,externalUrl:item.url||''});}return out;};
+  return [...make('Driver',data.drivers),...make('Team',constructors),...make('Car',data.chassis),...make('Engine',data.engines),...make('Engine Manufacturer',engineManufacturers),...make('Tyre Manufacturer',data.tyreManufacturers)];
+ };
+ try{const cached=localStorage.getItem(cacheKey);if(cached){const p=JSON.parse(cached),n=(p.rows||[]).filter(x=>x.type==='Car').length;if(p.version===cacheVersion&&Array.isArray(p.rows)&&n>100){addRows(p.rows);populateShopYears();populateShopTeams();renderDatabase();render();return;}}}catch(e){}
+ try{
+  if(!window.JSZip){let loaded=false,last;for(const src of ['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','https://unpkg.com/jszip@3.10.1/dist/jszip.min.js']){try{await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('ZIP library unavailable'));document.head.appendChild(s);});loaded=true;break;}catch(e){last=e;}}if(!loaded)throw last||new Error('ZIP library unavailable');}
+  let zip=null,lastError=null;
+  // Current official F1DB release asset (GitHub API first, direct download fallback).
+  try{const rr=await fetch('https://api.github.com/repos/f1db/f1db/releases/latest');if(rr.ok){const release=await rr.json(),asset=release.assets?.find(x=>x.name==='f1db-json-single.zip');if(asset){const ar=await fetch(asset.url,{headers:{Accept:'application/octet-stream'}});if(ar.ok){const candidate=await JSZip.loadAsync(await ar.arrayBuffer());if(Object.keys(candidate.files).length)zip=candidate;}}}}catch(e){lastError=e;}
+  for(const url of ['https://github.com/f1db/f1db/releases/latest/download/f1db-json-single.zip','https://github.com/f1db/f1db/releases/download/v2026.23.0/f1db-json-single.zip','https://github.com/f1db/f1db/releases/download/v2026.23.0/f1db-json-splitted.zip']){if(zip)break;try{const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const candidate=await JSZip.loadAsync(await r.arrayBuffer());if(!Object.keys(candidate.files).length)throw new Error('Empty F1DB archive');zip=candidate;}catch(e){lastError=e;}}
+  if(!zip)throw lastError||new Error('F1DB release archive unavailable');
+  let data=null,split={};
+  for(const [path,file] of Object.entries(zip.files)){if(file.dir||!path.toLowerCase().endsWith('.json'))continue;let parsed;try{parsed=JSON.parse(await file.async('string'));}catch(e){continue;}if(parsed&&Array.isArray(parsed.chassis)){data=parsed;break;}const p=path.toLowerCase().split('/').pop().replace(/\.json$/,'');const known=['drivers','constructors','chassis','engines','engine-manufacturers','tyre-manufacturers','seasons'];const field=known.find(k=>p===('f1db-'+k)||p===k||p.endsWith('-'+k));if(field){const key=field.replace(/-([a-z])/g,(_,c)=>c.toUpperCase());split[key]=Array.isArray(parsed)?parsed:(Array.isArray(parsed[key])?parsed[key]:[]);}}
+  if(!data)data=split;const additions=buildRows(data),carCount=additions.filter(x=>x.type==='Car').length;
+  if(carCount<100)throw new Error('Only '+carCount+' chassis parsed. The downloaded archive did not contain the full single JSON dataset.');
+  addRows(additions);try{localStorage.setItem(cacheKey,JSON.stringify({version:cacheVersion,rows:additions}));}catch(e){}
+  populateShopYears();populateShopTeams();$('databaseCount').textContent=DB.filter(x=>x.type==='Car').length.toLocaleString()+' F1 chassis loaded';renderDatabase();render();
+ }catch(error){console.warn('F1DB archive import failed:',error);$('databaseCount').textContent='F1 chassis import failed: '+(error.message||'unknown error');}
 }
 function renderDatabase(){
   const all=DB.filter(c=>databaseFilter==='all'||c.type===databaseFilter).filter(c=>!databaseQuery||(c.name+' '+c.team+' '+c.era).toLowerCase().includes(databaseQuery));
