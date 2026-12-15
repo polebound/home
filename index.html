@@ -655,7 +655,11 @@ function buyScoutCards(){
  if(!confirm('Buy '+chosen.length+' selected card(s) for '+formatUSD(total)+'?'))return;
  state.credits-=total;
  chosen.forEach(({card})=>{const tier=getTier(card);state.owned.unshift({...card,rarity:card.type==='Driver'?({Common:'R',Uncommon:'U',Rare:'SR',Epic:'SSR',Legendary:'UR',Mythic:'MR'}[tier]):tier,uid:crypto.randomUUID()});});
- state.daily.missions.packs=(state.daily.missions.packs||0)+chosen.length;save();scoutOffer=null;renderScoutMarket();
+ state.daily.missions.packs=(state.daily.missions.packs||0)+chosen.length;
+ const purchased=chosen.map(({card})=>state.owned.find(c=>c.uid&&c.name===card.name&&c.type===card.type&&c!==card)).filter(Boolean);
+ save();scoutOffer=null;renderScoutMarket();
+ $('pullCards').innerHTML=purchased.map(c=>cardHTML(c,'reveal')).join('');
+ $('pullModal').classList.remove('hidden');hydrateCommonsImages();
  toast(chosen.length+' card(s) added to your collection.');
 }
 function renderScoutMarket(){
@@ -970,7 +974,7 @@ function render(){
   $('teamStat').textContent=state.teams.length;
   $('valueStat').textContent=formatUSD(state.owned.reduce((s,c)=>s+c.value,0));
   $('collectionCount').textContent=state.owned.length+' cards';
-  $('recentCards').innerHTML=state.owned.length?state.owned.slice(0,3).map(c=>cardHTML(c,'recent')).join(''):'<div class="empty">Your next legend is waiting.</div>';
+  $('recentCards').innerHTML=state.owned.length?state.owned.slice(0,5).map(c=>cardHTML(c,'recent')).join(''):'<div class="empty">Your next legend is waiting.</div>';
   $('shelf').innerHTML=state.owned.filter(c=>(filter==='all'||c.type===filter)&&(shelfTier==='all'||getTier(c)===shelfTier)&&(!shelfQuery||(c.name+' '+c.team+' '+c.era).toLowerCase().includes(shelfQuery))).map(c=>cardHTML(c)).join('')||'<div class="empty">No cards in this category.</div>';
   const assignedCards=new Set(Object.values(state.lineup).filter(Boolean));
   $('teamCards').innerHTML=state.owned.filter(c=>!assignedCards.has(c.uid)).map(c=>cardHTML(c,'team')).join('')||'<div class="empty">All available cards are currently in your lineup. Remove one from a slot to make it available again.</div>';
