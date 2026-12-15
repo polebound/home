@@ -359,6 +359,7 @@ document.addEventListener('click',event=>{
   else if(action==='race-results')showRaceResults(button.dataset.season,button.dataset.round);
   else if(action==='season-standings')showSeasonStandings(button.dataset.season);
   else if(action==='upgrade-part')upgradePart(button.dataset.part);
+  else if(action==='select-driver')selectDriver(button.dataset.slot,button.dataset.uid);
 });
 function choose(arr){return arr[Math.floor(Math.random()*arr.length)]}
 function openPack(kind){let cost={starter:500,premium:1000,legend:2000}[kind];if(state.credits<cost)return toast('Not enough credits. Sell cards to earn more.');state.credits-=cost;let pulls=[];for(let i=0;i<3;i++){let pool=DB.filter(c=>kind==='legend'?['UR','SSR'].includes(c.rarity):kind==='premium'?c.rarity!=='R':true);let card=choose(pool);let copy={...card,uid:crypto.randomUUID()};state.owned.unshift(copy);pulls.push(copy)}save();$('pullCards').innerHTML=pulls.map(c=>cardHTML(c,'reveal')).join('');$('pullModal').classList.remove('hidden');hydrateCommonsImages();}
@@ -366,7 +367,7 @@ function closePulls(){$('pullModal').classList.add('hidden');}
 function cardHTML(c,mode='shelf'){
   let action='';
   if(mode==='shelf')action='<button data-action="sell-card" data-uid="'+String(c.uid||'')+'">SELL '+Math.round(c.value*.55)+' CR</button>';
-  else if(mode==='team')action='<button data-action="add-team" data-uid="'+String(c.uid||'')+'">ADD TO TEAM</button>';
+  else if(mode==='team')action=c.type==='Driver'?'<button data-action="select-driver" data-slot="driver1" data-uid="'+String(c.uid||'')+'">PICK DRIVER 1</button> <button data-action="select-driver" data-slot="driver2" data-uid="'+String(c.uid||'')+'">PICK DRIVER 2</button>':'<button data-action="add-team" data-uid="'+String(c.uid||'')+'">ADD TO TEAM</button>';
   else if(mode==='catalog'&&c.type==='Race')action='<button data-action="race-results" data-season="'+c.season+'" data-round="'+c.round+'">VIEW RESULTS</button>';
   else if(mode==='catalog'&&c.type==='Season')action='<button data-action="season-standings" data-season="'+c.season+'">VIEW STANDINGS</button>';
   const cardName=String(c.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -399,6 +400,7 @@ function upgradePart(key){const p=PARTS.find(x=>x.key===key),x=state.package[key
 function repairPackage(){let cost=0;for(const p of PARTS)cost+=Math.ceil((100-state.package[p.key].condition)*2.2);if(!cost)return toast('Package already serviced.');if(state.credits<cost)return toast('Not enough credits.');state.credits-=cost;for(const p of PARTS)state.package[p.key].condition=100;save();toast('Package serviced.');}
 function packageMetrics(){let score=0,risk=0;for(const p of PARTS){const x=state.package[p.key];score+=x.level*p.gain+(x.condition-100)*.025;risk+=Math.max(.15,(100-x.condition)*.055+(x.level-1)*.11+p.wear*.12);}return{score:Math.round(score),risk:Math.min(35,risk/PARTS.length)};}
 function renderUpgradePackage(){if(!$('upgradeGrid'))return;$('upgradeGrid').innerHTML=PARTS.map(p=>{const x=state.package[p.key],cost=p.cost*x.level;return '<article class="upgrade-part"><div class="eyebrow">'+p.group+'</div><h3>'+p.name+'</h3><div class="part-stats"><span>LEVEL '+x.level+'/10</span><span>'+Math.round(x.condition)+'% CONDITION</span></div><div class="part-bar"><span style="width:'+Math.max(0,Math.min(100,x.condition))+'%"></span></div><p>Performance +'+(x.level*p.gain)+' · Failure exposure '+Math.max(.15,(100-x.condition)*.055+(x.level-1)*.11+p.wear*.12).toFixed(1)+'%</p><button class="secondary" data-action="upgrade-part" data-part="'+p.key+'" '+(x.level>=10?'disabled':'')+'>UPGRADE · '+cost.toLocaleString()+' CR</button></article>';}).join('');const m=packageMetrics();$('packageRating').textContent='PACKAGE · '+(100+m.score);$('failureRisk').textContent=m.risk.toFixed(1)+'% / race';$('reliabilityStatus').textContent=m.risk<3?'EXCELLENT':m.risk<7?'STABLE':m.risk<13?'WATCH CONDITION':'HIGH RISK';}
+function selectDriver(slot,uid){if(!['driver1','driver2'].includes(slot))return;const c=state.owned.find(x=>x.uid===uid&&x.type==='Driver');if(!c)return;state.lineup[slot]=uid;save();toast(c.name+' selected for '+(slot==='driver1'?'Driver 1':'Driver 2')+'.');}
 function runRaceSimulation(){const m=packageMetrics(),failed=Math.random()*100<m.risk,report=[];for(const p of PARTS){const x=state.package[p.key];x.condition=Math.max(0,x.condition-p.wear*(.65+Math.random()*.7));}if(failed){const p=PARTS[Math.floor(Math.random()*PARTS.length)],x=state.package[p.key];x.failures++;x.condition=Math.max(0,x.condition-25);report.push('COMPONENT FAILURE: '+p.name+'. Service it before the next race.');}else report.push('FINISH: no component failure this weekend.');report.push('Package score '+m.score+' · pre-race failure risk '+m.risk.toFixed(1)+'%.');$('raceReport').textContent=report.join(' ');save();}
 
 const commonsCache=new Map(),commonsPending=new Map();
