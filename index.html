@@ -54,9 +54,9 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 .google-signin{width:100%;display:flex;justify-content:center;align-items:center;gap:12px;margin:20px 0 8px;padding:14px 18px;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .18s,box-shadow .18s}
 .google-signin:hover{transform:translateY(-2px);box-shadow:0 8px 24px #0005;background:#f8faff}
 .google-g{font-size:21px;font-weight:800;font-family:Arial,sans-serif;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75%);color:transparent;background-clip:text;-webkit-background-clip:text}
-.upgrade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:16px 0}.upgrade-part{background:#101824;border:1px solid #34465d;border-radius:12px;padding:14px}.upgrade-part h3{margin:0 0 5px;font-size:14px}.upgrade-part p{margin:4px 0;color:var(--muted);font-size:12px}.part-bar{height:7px;background:#293547;border-radius:8px;overflow:hidden;margin:9px 0}.part-bar span{display:block;height:100%;background:linear-gradient(90deg,#8de0c1,#f3cb76,#f12b48)}.part-stats{display:flex;justify-content:space-between;font-size:11px;color:#c5d0de}</style><script src="supabase-config.js"></script></head>
+.upgrade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:16px 0}.upgrade-part{background:#101824;border:1px solid #34465d;border-radius:12px;padding:14px}.upgrade-part h3{margin:0 0 5px;font-size:14px}.upgrade-part p{margin:4px 0;color:var(--muted);font-size:12px}.part-bar{height:7px;background:#293547;border-radius:8px;overflow:hidden;margin:9px 0}.part-bar span{display:block;height:100%;background:linear-gradient(90deg,#8de0c1,#f3cb76,#f12b48)}.part-stats{display:flex;justify-content:space-between;font-size:11px;color:#c5d0de}</style></head>
 <body>
-<header><div class="brand">GRID<span>GACHA</span></div><nav><button class="active" data-view="home">Home</button><button data-view="collection">Collection</button><button data-view="team">My Team</button><button data-view="database">Database</button></nav><div style="display:flex;align-items:center;gap:10px"><button class="secondary" id="accountButton" onclick="openAccount()">SIGN IN</button><div class="credits">◈ <b id="credits">2,500</b></div></div></header>
+<header><div class="brand">GRID<span>GACHA</span></div><nav><button class="active" data-view="home">Home</button><button data-view="collection">Collection</button><button data-view="team">My Team</button><button data-view="database">Database</button></nav><div style="display:flex;align-items:center;gap:10px"><span class="secondary" id="accountButton" style="padding:10px 13px;border-radius:8px;font-size:11px;letter-spacing:1px">LOCAL SAVE</span><div class="credits">◈ <b id="credits">2,500</b></div></div></header>
 <main>
 <section id="home">
 <div class="hero"><div class="hero-main"><div class="eyebrow">The racing collection game</div><h1>BUILD YOUR<br>LEGACY.</h1><p>Collect legendary drivers, iconic cars and constructors from across Formula racing history. Find your favourites. Build your ultimate lineup.</p><button class="primary" onclick="document.getElementById('packs-section').scrollIntoView({behavior:'smooth'})">OPEN A PACK ↗</button></div><div class="hero-side"><div><div class="eyebrow">YOUR GARAGE</div><div class="stat" id="ownedStat">0 <span class="muted">CARDS</span></div><p class="muted">Every era. Every legend. Your collection.</p></div><div class="rowline"><span class="muted">Teams assembled</span><b id="teamStat">0</b></div><div class="rowline"><span class="muted">Collection value</span><b id="valueStat">0 CR</b></div></div></div>
@@ -85,12 +85,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
     <button class="primary" onclick="closePulls()">ADD TO MY COLLECTION</button>
   </div>
 </div>
-<div id="accountModal" class="account-modal hidden" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
-  <div class="account-box google-account">
-    <div style="display:flex;justify-content:space-between;align-items:center"><div class="eyebrow">PLAYER PROFILE</div><button class="quiet" onclick="closeAccount()">CLOSE ✕</button></div>
-    <h2 id="accountTitle" style="margin:8px 0">Welcome to Grid Gacha</h2>
-    <p class="muted" style="font-size:13px">Use your Google account to keep your collection and teams synced across devices.</p>
-    <div id="accountStatus" class="account-status">Google sign-in setup is required before accounts can connect.</div>
+
     <button class="google-signin" onclick="googleSignIn()"><span class="google-g">G</span> Continue with Google</button>
     <button class="quiet" style="width:100%;margin-top:10px" onclick="accountSignOut()">SIGN OUT</button>
     <p class="note">Google authentication is handled securely by Google and Supabase. Grid Gacha does not see your Google password.</p>
@@ -285,67 +280,10 @@ const PARTS=[
 state.package=state.package||{};
 for(const p of PARTS)state.package[p.key]=Object.assign({level:1,condition:100,failures:0},state.package[p.key]||{});
 
-let supabaseClient=null, currentUser=null, cloudReady=false, cloudTimer=null;
-const SUPABASE_CONFIG=window.GRID_GACHA_CONFIG||{};
-async function initAccounts(){
-  if(!SUPABASE_CONFIG.url||!SUPABASE_CONFIG.anonKey||SUPABASE_CONFIG.url.includes('YOUR_')||SUPABASE_CONFIG.anonKey.includes('YOUR_')){
-    $('accountStatus').textContent='Cloud accounts need your Supabase project URL and publishable key. Local play still works.';
-    return;
-  }
-  try{
-    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
-    supabaseClient=createClient(SUPABASE_CONFIG.url,SUPABASE_CONFIG.anonKey);
-    cloudReady=true;
-    const {data:{session}}=await supabaseClient.auth.getSession();
-    if(session){currentUser=session.user;await loadCloudSave();}
-    updateAccountButton();
-    supabaseClient.auth.onAuthStateChange(async(_event,session)=>{
-      currentUser=session?.user||null;updateAccountButton();
-      if(currentUser)await loadCloudSave();
-      else $('accountStatus').textContent='Signed out. This browser keeps its local save.';
-    });
-  }catch(e){$('accountStatus').textContent='Could not connect to account service. Check the Supabase settings.';console.error(e);}
-}
-function updateAccountButton(){
-  $('accountButton').textContent=currentUser?(currentUser.email.split('@')[0].slice(0,14)+' · ACCOUNT'):'SIGN IN';
-  $('accountStatus').textContent=currentUser?'Signed in as '+currentUser.email+'. Cloud sync is active.':(cloudReady?'Not signed in. Sign in or create an account.':'Cloud accounts are not configured yet.');
-}
-function openAccount(){$('accountModal').classList.remove('hidden');}
-function closeAccount(){$('accountModal').classList.add('hidden');}
-async function googleSignIn(){
-  if(!supabaseClient)return toast('Google sign-in is not configured yet. See GOOGLE_SIGNIN_SETUP.md.');
-  const {error}=await supabaseClient.auth.signInWithOAuth({
-    provider:'google',
-    options:{redirectTo:window.location.origin+window.location.pathname}
-  });
-  if(error)toast('Google sign-in error: '+error.message);
-}
-async function accountSignOut(){
-  if(!supabaseClient)return toast('Accounts are not configured yet.');
-  const {error}=await supabaseClient.auth.signOut();
-  if(error)return toast(error.message);
-  currentUser=null;updateAccountButton();closeAccount();toast('Signed out. Local save remains on this device.');
-}
-async function loadCloudSave(){
-  if(!supabaseClient||!currentUser)return;
-  const {data,error}=await supabaseClient.from('game_saves').select('save_data').eq('user_id',currentUser.id).maybeSingle();
-  if(error){$('accountStatus').textContent='Signed in, but cloud save table is not ready. Follow SUPABASE_SETUP.md.';return;}
-  if(data?.save_data){state=data.save_data;localStorage.setItem('gridGachaSave',JSON.stringify(state));render();}
-  else await cloudSave();
-  $('accountStatus').textContent='Signed in as '+currentUser.email+'. Cloud sync is active.';
-}
-async function cloudSave(){
-  if(!supabaseClient||!currentUser)return;
-  clearTimeout(cloudTimer);
-  cloudTimer=setTimeout(async()=>{
-    const snapshot=JSON.parse(JSON.stringify(state));
-    const {error}=await supabaseClient.from('game_saves').upsert({user_id:currentUser.id,save_data:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-    if(error){$('accountStatus').textContent='Cloud sync issue: check the database setup.';console.error(error);}
-    else $('accountStatus').textContent='Signed in as '+currentUser.email+'. Cloud sync is up to date.';
-  },500);
-}
-
-const save=()=>{localStorage.setItem('gridGachaSave',JSON.stringify(state));render();cloudSave()};
+const localSaveStatus='This game saves automatically in this browser.';
+function openAccount(){toast('Your progress is saved locally in this browser.');}
+function closeAccount(){}
+const save=()=>{try{localStorage.setItem('gridGachaSave',JSON.stringify(state));}catch(e){console.error('Local save failed',e);toast('Save storage is full.');}render()};
 function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2200)}
 function showView(v){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
@@ -445,7 +383,7 @@ const imageObserver=new IntersectionObserver(async entries=>{
 
 const baseRender=render;
 render=function(){baseRender();hydrateCommonsImages();};
-initAccounts();
+render();
 render();
 loadHistoricalDatabase();
 loadF1DBTechnicalArchive();
