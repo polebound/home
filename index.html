@@ -645,14 +645,16 @@ async function findCommonsImage(query){
   if(commonsCache.has(query))return commonsCache.get(query);
   if(commonsPending.has(query))return commonsPending.get(query);
   const task=(async()=>{
-    const clean=String(query||'').replace(/Formula One|Formula 1|F1/ig,' ').replace(/\s+/g,' ').trim();
-    const stop=new Set(['formula','one','grand','prix','racing','race','car','cars','driver','team','principal','portrait','power','unit','engine','component','photo','f1']);
-    const tokens=[...new Set(clean.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2&&!stop.has(w)))];
-    if(!tokens.length)return null;
-    const searches=[clean,clean+' Formula One'];
+    const raw=String(query||'').replace(/\\s+/g,' ').trim();
+    const clean=raw.replace(/formula one|formula 1|\\bf1\\b|grand prix|racing|race|cars?|drivers?|teams?|principals?|portraits?|power unit|engine|component|photo(graph)?/ig,' ').replace(/\\s+/g,' ').trim();
+    const filler=new Set(['the','and','for','with','from','action','historic','historical','photograph','photography','image','picture','portrait','side','profile','track','circuit','car','cars','driver','team','principal','component','engine','power','unit']);
+    const tokens=[...new Set(clean.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2&&!filler.has(w)))];
+    const genericF1Query=tokens.length===0&&/formula one|formula 1|\\bf1\\b|grand prix/i.test(raw);
+    if(!tokens.length&&!genericF1Query)return null;
+    const searches=[raw,clean+' Formula One'].filter((x,i,a)=>x.trim()&&a.indexOf(x)===i);
     for(const term of searches){
       try{
-        const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+term+'"')+'&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*';
+        const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(term)+'&gsrnamespace=6&gsrlimit=50&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*';
         const response=await fetch(endpoint);if(!response.ok)continue;
         const data=await response.json(),pages=Object.values(data.query?.pages||{});
         const ranked=pages.map(p=>{
@@ -660,21 +662,23 @@ async function findCommonsImage(query){
           const title=String(p.title||'').toLowerCase().replace(/[^a-z0-9]+/g,' ');
           const desc=String(meta.ImageDescription?.value||'').replace(/<[^>]*>/g,' ').toLowerCase().replace(/[^a-z0-9]+/g,' ');
           const hay=title+' '+desc;
-          const hits=tokens.filter(w=>hay.includes(w));
+          const f1Context=/formula one|formula 1|grand prix|\\bf1\\b|fia formula|world championship|formula one world championship/i.test(hay);
           const titleHits=tokens.filter(w=>title.includes(w));
-          let score=titleHits.length*5+hits.length*2;
-          if(/logo|poster|flag|map|diagram|illustration|helmet design|calendar|icon/i.test(p.title||''))score-=20;
-          return {p,info,meta,score,hits,titleHits};
-        }).filter(x=>x.info?.thumburl&&x.score>=7&&x.titleHits.length>=1);
+          const hits=tokens.filter(w=>hay.includes(w));
+          let score=titleHits.length*7+hits.length*2;
+          if(/logo|poster|flag|map|diagram|illustration|helmet design|calendar|icon|video game|simulator|model car|toy car/i.test(p.title||''))score-=30;
+          if(/nascar|indycar|motogp|motorcycle|rally|formula e|formula 2|formula 3|karting/i.test(hay)&&!(/formula one|formula 1|grand prix|\\bf1\\b/i.test(hay)))score-=25;
+          return {p,info,meta,score,titleHits,f1Context};
+        }).filter(x=>x.info?.thumburl&&x.f1Context&&(genericF1Query||x.titleHits.length>=1));
         ranked.sort((a,b)=>b.score-a.score);
         const best=ranked[0];
         if(!best)continue;
         const {p,info,meta}=best;
         const result={url:info.thumburl,page:'https://commons.wikimedia.org/wiki/'+p.title.replaceAll(' ','_'),license:meta.LicenseShortName?.value||'See file licence',artist:(meta.Artist?.value||'').replace(/<[^>]*>/g,'').slice(0,90)};
         commonsCache.set(query,result);return result;
-      }catch(error){console.warn('Relevant Commons image search failed:',error);}
+      }catch(error){console.warn('Relevant Formula One Commons image search failed:',error);}
     }
-    // No generic or loosely related fallback: an empty image is better than a wrong one.
+    // Only return a verified Formula One-context result; never substitute unrelated motorsport imagery.
     return null;
   })();
   commonsPending.set(query,task);
@@ -693,7 +697,7 @@ async function loadImageNode(node){
   if(!node.isConnected)return;
   if(!result){node.textContent='IMAGE UNAVAILABLE';node.dataset.done='1';node.dataset.loading='';return;}
   const img=document.createElement('img');img.loading='lazy';img.alt=node.dataset.commonsSearch;img.src=result.url;
-  img.onerror=()=>{img.remove();node.textContent='IMAGE UNAVAILABLE';node.dataset.done='1';};
+  img.onerror=()=>{const parent=img.parentNode;img.remove();if(parent){const fallback=document.createElement('span');fallback.className='photo-loading';fallback.textContent='IMAGE UNAVAILABLE';parent.append(fallback);}node.dataset.done='1';};
   const credit=img.closest('.card')?.querySelector('.image-credit');
   node.replaceWith(img);
   const card=img.closest('.card');
