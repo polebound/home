@@ -54,8 +54,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 .google-signin{width:100%;display:flex;justify-content:center;align-items:center;gap:12px;margin:20px 0 8px;padding:14px 18px;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .18s,box-shadow .18s}
 .google-signin:hover{transform:translateY(-2px);box-shadow:0 8px 24px #0005;background:#f8faff}
 .google-g{font-size:21px;font-weight:800;font-family:Arial,sans-serif;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75%);color:transparent;background-clip:text;-webkit-background-clip:text}
-</style><script src="supabase-config.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
-</head>
+</style><script src="supabase-config.js"></script></head>
 <body>
 <header><div class="brand">GRID<span>GACHA</span></div><nav><button class="active" data-view="home">Home</button><button data-view="collection">Collection</button><button data-view="team">My Team</button><button data-view="database">Database</button></nav><div style="display:flex;align-items:center;gap:10px"><button class="secondary" id="accountButton" onclick="openAccount()">SIGN IN</button><div class="credits">◈ <b id="credits">2,500</b></div></div></header>
 <main>
@@ -186,7 +185,14 @@ async function loadF1DBTechnicalArchive(){
     }
   }catch(e){}
   try{
-    if(!window.JSZip)throw new Error('Archive reader unavailable');
+    if(!window.JSZip){
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+        script.onload=resolve;script.onerror=()=>reject(new Error('Could not load archive reader'));
+        document.head.appendChild(script);
+      });
+    }
     const response=await fetch('https://github.com/f1db/f1db/releases/download/v2026.23.0/f1db-json-splitted.zip');
     if(!response.ok)throw new Error('F1DB archive download failed');
     const zip=await JSZip.loadAsync(await response.arrayBuffer());
