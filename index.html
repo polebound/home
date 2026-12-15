@@ -399,7 +399,7 @@ function cardHTML(c,mode='shelf'){
 }
 function sellCard(uid){let i=state.owned.findIndex(c=>c.uid===uid);if(i<0)return;let c=state.owned[i];if(!confirm('Sell '+c.name+' for '+Math.round(c.value*.55)+' credits?'))return;state.credits+=Math.round(c.value*.55);state.owned.splice(i,1);Object.keys(state.lineup).forEach(k=>{if(state.lineup[k]===uid)state.lineup[k]=null});save();toast('Card sold. Credits added.')}
 let shopFilter='all',shopQuery='',shopSort='featured';
-function marketPrice(c){return Math.max(150,Math.round((Number(c.value)||300)*0.72));}
+function marketPrice(c){const base=Number(c.value)||300;const multiplier=c.type==='Driver'?2.8:0.72;return Math.max(150,Math.round(base*multiplier));}
 function buyMarketItem(id){
   const c=DB.find(x=>x.id===id);if(!c)return toast('That market item is unavailable.');
   const price=marketPrice(c);if(state.credits<price)return toast('Not enough credits for '+c.name+'.');
