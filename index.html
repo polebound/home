@@ -315,13 +315,16 @@ async function loadF1DBTechnicalArchive(){
  }catch(e){}
  try{
   const years=Array.from({length:77},(_,i)=>1950+i),byId=new Map();
+  const fetchSeasonText=async year=>{
+   const path='src/data/seasons/'+year+'/entrants.yml';
+   const urls=['https://raw.githubusercontent.com/f1db/f1db/main/'+path,'https://cdn.jsdelivr.net/gh/f1db/f1db@main/'+path,'https://raw.githubusercontent.com/f1db/f1db/master/'+path];
+   let lastError;
+   for(const url of urls){try{const response=await fetch(url,{cache:'force-cache'});if(!response.ok)throw new Error('HTTP '+response.status);const body=await response.text();if(!body.includes('chassisId:'))throw new Error('No chassis records in response');return {year,body};}catch(error){lastError=error;}}
+   throw new Error('F1DB season '+year+' failed on all sources: '+(lastError?lastError.message:'network error'));
+  };
   for(let i=0;i<years.length;i+=10){
    const batch=years.slice(i,i+10);
-   const files=await Promise.all(batch.map(async year=>{
-    const response=await fetch('https://raw.githubusercontent.com/f1db/f1db/main/src/data/seasons/'+year+'/entrants.yml');
-    if(!response.ok)throw new Error('F1DB season '+year+' could not be loaded (HTTP '+response.status+')');
-    return {year,body:await response.text()};
-   }));
+   const files=await Promise.all(batch.map(fetchSeasonText));
    for(const file of files){
     let constructorId=null;
     for(const line of file.body.split(/\r?\n/)){
@@ -346,12 +349,14 @@ async function loadF1DBTechnicalArchive(){
    return {id:'f1db-car-'+id,name:makeName(id,primaryTeam),type:'Car',era:ys.join(', '),team:teams.join(' / '),teams,rarity:tier,value,number:'CHASSIS',year:ys[0]||null,years:ys,source:'F1DB'};
   });
   if(rows.length<500)throw new Error('Only '+rows.length+' chassis were parsed; refusing to replace the car catalogue with incomplete data.');
-  finish(rows);
   try{localStorage.setItem(cacheKey,JSON.stringify({version:cacheVersion,rows}));}catch(e){}
+  finish(rows);
  }catch(error){
   console.warn('F1DB season import failed:',error);
-  $('carMarketCount').textContent='HISTORICAL CAR IMPORT FAILED · REFRESH TO RETRY';
-  $('databaseCount').textContent='F1DB chassis import failed: '+(error.message||'unknown error');
+  const message='HISTORICAL CAR FEED UNAVAILABLE · '+(error.message||'network error');
+  if($('carMarketCount'))$('carMarketCount').textContent=message;
+  if($('databaseCount'))$('databaseCount').textContent=message;
+  console.error('Historical F1 car catalogue could not load:',error);
  }
 }
 function renderDatabase(){
