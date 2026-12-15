@@ -555,7 +555,7 @@ async function refreshDriverMarket(){
 }
 function applyDriverMarketPrices(market){
  const apply=card=>{if(!card||card.type!=='Driver')return;const key=normalizeDriverName(card.name),entry=market.prices?.[key];if(!entry)return;card.value=Number(entry.price)||card.value;card.marketChange=Number(entry.change)||0;card.marketPosition=Number(entry.position)||null;};
- DB.forEach(apply);state.owned.forEach(apply);state.teams.forEach(t=>(t.cards||[]).forEach(apply));renderShop();try{localStorage.setItem('gridGachaSave',JSON.stringify(state));}catch(e){}
+ DB.forEach(apply);state.owned.forEach(apply);state.teams.forEach(t=>{(t.cards||[]).forEach(apply);t.value=(t.cards||[]).reduce((sum,c)=>sum+(Number(c.value)||0),0);});renderShop();try{localStorage.setItem('gridGachaSave',JSON.stringify(state));}catch(e){}
 }
 function buyMarketItem(id){
   const c=DB.find(x=>x.id===id);if(!c)return toast('That market item is unavailable.');
