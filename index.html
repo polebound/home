@@ -386,7 +386,7 @@ async function loadF1DBTechnicalArchive(){
   addRows(rows);
   populateShopYears();populateShopTeams();
   $('carMarketCount').textContent='LOADING MARKET…';
-  $('databaseCount').textContent=count.toLocaleString()+' F1 chassis loaded';
+  $('databaseCount').textContent=DB.filter(c=>c.type==='Car').length.toLocaleString()+' F1 chassis loaded';
   renderDatabase();render();
  };
  try{
