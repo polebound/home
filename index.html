@@ -385,8 +385,7 @@ async function loadF1DBTechnicalArchive(){
  const finish=rows=>{
   addRows(rows);
   populateShopYears();populateShopTeams();
-  const count=DB.filter(x=>x.type==='Car').length;
-  $('carMarketCount').textContent=count.toLocaleString()+' CARS AVAILABLE TO BUY';
+  $('carMarketCount').textContent='LOADING MARKET…';
   $('databaseCount').textContent=count.toLocaleString()+' F1 chassis loaded';
   renderDatabase();render();
  };
@@ -957,6 +956,8 @@ function renderShop(){
   else if(shopSort==='oldest')items.sort((a,b)=>(a.year||9999)-(b.year||9999)||a.name.localeCompare(b.name));
   else if(shopFilter==='Car'||shopYear!=='all'||shopTeam!=='all')items.sort((a,b)=>(b.year||0)-(a.year||0)||a.name.localeCompare(b.name));
   const total=items.length,shown=items.slice(0,shopLimit);
+  const marketLabel=({all:'MARKET ITEMS',Team:'TEAMS',Car:'CARS',Driver:'DRIVERS',Principal:'TEAM PRINCIPALS',Overall:'OVERALL CARDS'})[shopFilter]||'MARKET ITEMS';
+  $('carMarketCount').textContent=total.toLocaleString()+' '+marketLabel+' AVAILABLE TO BUY';
   $('shopGrid').innerHTML=shown.map(shopCardHTML).join('')||'<div class="empty">No matching market items.</div>';
   const more=$('shopMore');if(more){more.classList.toggle('hidden',shown.length>=total);more.textContent='SHOW MORE ITEMS ('+(total-shown.length)+' LEFT)';}
   hydrateCommonsImages();
