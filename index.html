@@ -436,9 +436,6 @@ async function loadF1DBTechnicalArchive(){
   finish(rows);
  }catch(error){
   console.warn('F1DB season import failed:',error);
-  const message='HISTORICAL CAR FEED UNAVAILABLE · '+(error.message||'network error');
-  if($('carMarketCount'))$('carMarketCount').textContent=message;
-  if($('databaseCount'))$('databaseCount').textContent=message;
   console.error('Historical F1 car catalogue could not load:',error);
  }
 }
