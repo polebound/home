@@ -115,7 +115,7 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 </section>
 <section id="collection" class="hidden"><div class="section-head"><div><h2>Card shelf</h2><p>Manage your collection. Sell cards for virtual credits.</p></div><b id="collectionCount">0 cards</b></div><div class="shelf-tools"><input id="shelfSearch" type="search" placeholder="Search drivers, cars or teams…" aria-label="Search your card collection"><select id="shelfTier" class="secondary" style="padding:10px"><option value="all">All rarities</option><option>Common</option><option>Uncommon</option><option>Rare</option><option>Epic</option><option>Legendary</option><option>Mythic</option></select></div><div class="shelf-tools sale-tools"><button class="secondary" type="button" id="saleModeButton" onclick="toggleSaleMode()">SELECT ITEMS TO SELL</button><span id="saleSelectionControls" class="hidden"><button class="secondary" type="button" onclick="selectAllForSale()">SELECT ALL</button> <button class="secondary" type="button" onclick="clearSaleSelection()">CLEAR</button> <button class="secondary" type="button" onclick="cancelSaleSelection()">CANCEL</button> <span id="saleSelectionCount" class="muted">0 selected</span> <button class="primary" type="button" id="sellSelectedButton" onclick="sellSelectedCards()" disabled>SELL SELECTED</button></span></div><div style="margin:12px 0"><button class="secondary" type="button" id="toggleCollectionTraining" onclick="toggleCollectionTraining()">APPLY OVERALL CARD</button></div><div id="collectionTrainingModal" class="training-modal hidden" role="dialog" aria-modal="true" aria-labelledby="collectionTrainingTitle" onclick="if(event.target===this)toggleCollectionTraining()"><div class="training-modal-card"><button type="button" class="secondary training-modal-close" aria-label="Close" onclick="toggleCollectionTraining()">×</button><div class="eyebrow">DIRECT DRIVER TRAINING</div><h3 id="collectionTrainingTitle">Apply an Overall card</h3><p class="muted">Choose any driver and Overall card from your collection. The Overall card is consumed when applied.</p><div id="collectionOverallTraining"></div></div></div><div class="tabs" id="filters"><button class="active" data-filter="all">All</button><button data-filter="Driver">Drivers</button><button data-filter="Car">Cars</button><button data-filter="Team">Teams</button></div><div id="shelf" class="cards"><div class="empty">No cards yet. Open a pack to start collecting.</div></div></section>
 <section id="database" class="hidden">
-<div class="section-head"><div><h2>F1 Historical Database</h2><p>Explore drivers and constructors from the championship's first season onwards.</p></div><b id="databaseCount">Loading history…</b></div>
+<div class="section-head"><div><h2>F1 Historical Database</h2><p>Explore drivers and constructors from the championship's first season onwards.</p></div></div>
 <div class="shelf-tools"><input id="databaseSearch" type="search" placeholder="Search any driver or constructor…" aria-label="Search historical F1 database"><span class="muted" style="font-size:12px">Includes one-season and independent entrants</span></div>
 <div class="tabs" id="databaseFilters"><button class="active" data-dbfilter="all">All</button><button data-dbfilter="Driver">Drivers</button><button data-dbfilter="Team">Constructors</button><button data-dbfilter="Circuit">Circuits</button><button data-dbfilter="Season">Seasons</button><button data-dbfilter="Race">Races</button><button data-dbfilter="Car">Chassis</button><button data-dbfilter="Engine">Engines</button><button data-dbfilter="Engine Manufacturer">Engine makers</button><button data-dbfilter="Tyre Manufacturer">Tyre makers</button></div>
 <div id="databaseGrid" class="cards"></div>
@@ -359,7 +359,6 @@ async function loadHistoricalDatabase(){
   if(!DB.some(c=>c.type==='Team'&&/caterham/i.test(c.name)))DB.push({id:'hist-team-caterham',name:'Caterham F1 Team',type:'Team',era:'F1 constructor',team:'Malaysian',rarity:'R',value:260,number:'TEAM'});
   if(!DB.some(c=>c.type==='Team'&&/hrt|hispania/i.test(c.name)))DB.push({id:'hist-team-hrt',name:'HRT (Hispania Racing Team)',type:'Team',era:'F1 constructor',team:'Spanish',rarity:'R',value:260,number:'TEAM'});
   const count=DB.filter(c=>c.id.startsWith('hist-')).length;
-  $('databaseCount').textContent=count?count.toLocaleString()+' historical entries':'Historical feed unavailable';
   renderDatabase();render();
 }
 
@@ -386,7 +385,6 @@ async function loadF1DBTechnicalArchive(){
   addRows(rows);
   populateShopYears();populateShopTeams();
   $('carMarketCount').textContent='LOADING MARKET…';
-  $('databaseCount').textContent=DB.filter(c=>c.type==='Car').length.toLocaleString()+' F1 chassis loaded';
   renderDatabase();render();
  };
  try{
@@ -444,7 +442,6 @@ function renderDatabase(){
   const shown=all.slice(0,databaseLimit);
   $('databaseGrid').innerHTML=shown.map(c=>cardHTML(c,'catalog')).join('')||'<div class="empty">No matching historical entries.</div>';
   $('databaseMore').classList.toggle('hidden',shown.length>=all.length);
-  $('databaseCount').textContent=all.length.toLocaleString()+' matching entries';
   hydrateCommonsImages();
 }
 function showMoreDatabase(){databaseLimit+=60;renderDatabase();}
