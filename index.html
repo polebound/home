@@ -81,7 +81,8 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
 <div id="packs-section" class="section-head"><div><h2>Card packs</h2><p>Three cards per pack. Better packs have better rarity odds.</p></div><span class="muted">USD ECONOMY</span></div><div class="packs">
 <div class="pack" style="--glow:#ed18342b"><span class="pack-photo-slot"><span data-commons-search="Formula One racing car on track">LOADING RACE IMAGE</span></span><div><div class="eyebrow">STARTER SERIES</div><h3>Grid Starter</h3><p class="muted">Common 45% · Uncommon 28% · Rare 15% · Epic 7% · Legendary 4% · Mythic 1%.</p></div><div><div class="price">$10M</div><button class="primary" data-pack="starter">OPEN PACK</button></div></div>
 <div class="pack" style="--glow:#8bc7ff2b"><span class="pack-photo-slot"><span data-commons-search="Formula One Grand Prix podium celebration">LOADING RACE IMAGE</span></span><div><div class="eyebrow">PREMIUM SERIES</div><h3>Race Winners</h3><p class="muted">Common 25% · Uncommon 30% · Rare 22% · Epic 13% · Legendary 7% · Mythic 3%.</p></div><div><div class="price">$25M</div><button class="primary" data-pack="premium">OPEN PACK</button></div></div>
-<div class="pack" style="--glow:#f4c96b33"><span class="pack-photo-slot"><span data-commons-search="Formula One championship trophy and racing legends">LOADING RACE IMAGE</span></span><div><div class="eyebrow">LEGENDS SERIES</div><h3>Hall of Fame</h3><p class="muted">Common 10% · Uncommon 20% · Rare 25% · Epic 25% · Legendary 15% · Mythic 5%.</p></div><div><div class="price">$50M</div><button class="primary" data-pack="legend">OPEN PACK</button></div></div></div>
+<div class="pack" style="--glow:#f4c96b33"><span class="pack-photo-slot"><span data-commons-search="Formula One championship trophy and racing legends">LOADING RACE IMAGE</span></span><div><div class="eyebrow">LEGENDS SERIES</div><h3>Hall of Fame</h3><p class="muted">Common 10% · Uncommon 20% · Rare 25% · Epic 25% · Legendary 15% · Mythic 5%.</p></div><div><div class="price">$50M</div><button class="primary" data-pack="legend">OPEN PACK</button></div></div>
+<div class="pack" style="--glow:#9a83ff33"><span class="pack-photo-slot"><span data-commons-search="Formula One team garage full racing team crew car">TEAM SET</span></span><div><div class="eyebrow">FULL GRID SET</div><h3>Complete Team Set</h3><p class="muted">Five guaranteed cards: 1 constructor, 2 drivers, 1 car and 1 team principal. Random pulls use premium rarity odds. Cards may be from different eras or teams.</p></div><div><div class="price">$200M</div><button class="primary" data-pack="teamset">BUY TEAM SET</button></div></div></div>
 <div class="section-head"><div><h2>Choose your card type</h2><p>Pick a category first. Each box gives exactly one card from that category, never a different type.</p></div><span class="muted">TARGETED BOXES · USD ECONOMY</span></div>
 <div class="packs selection-packs">
 <div class="pack"><div><div class="eyebrow">DRIVER BOX<span class="pack-photo-slot"><span data-commons-search="Formula One racing driver portrait">LOADING RACE IMAGE</span></span></div><h3>Driver Pick</h3><p class="muted">One random driver from the full catalogue. Prices use reported or estimated annual earnings.</p></div><div><div class="price">$20M</div><button class="primary" data-box-type="Driver">OPEN DRIVER</button></div></div>
@@ -141,7 +142,8 @@ main{max-width:1320px;padding-top:30px}.hero{gap:16px}
     <div class="eyebrow">NEW ACQUISITIONS</div><h2 id="pullTitle" style="font-size:30px;margin:8px 0">YOUR PACK RESULTS</h2>
     <p class="muted" id="pullSubtitle">Three new cards added to your collection.</p>
     <div id="pullCards" class="cards" style="text-align:left;margin:20px 0"></div>
-    <button class="primary" onclick="closePulls()">ADD TO MY COLLECTION</button>
+    <div id="pullTeamChoices" class="hidden" style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="primary" onclick="savePurchasedTeamSet()">SAVE AS TEAM</button><button class="secondary" onclick="keepPurchasedTeamSet()">KEEP AS INDIVIDUAL CARDS</button></div>
+    <button class="primary" id="pullKeepButton" onclick="closePulls()">ADD TO MY COLLECTION</button>
   </div>
 </div>
 
@@ -707,8 +709,53 @@ function openSelectionBox(type){
   state.owned.unshift(copy);state.daily.missions.packs++;save();
   $('pullCards').innerHTML=cardHTML(copy,'reveal');$('pullModal').classList.remove('hidden');hydrateCommonsImages();
 }
-function openPack(kind){const cost={starter:10000000,premium:25000000,legend:50000000}[kind];if(!cost)return;if(state.credits<cost)return toast('Not enough credits. Sell cards to earn more.');state.credits-=cost;const rates=PACK_RATES[kind],pulls=[];for(let i=0;i<3;i++){const tier=rollTier(rates);let pool=DB.filter(c=>!c.directOnly&&getTier(c)===tier);if(!pool.length){const fallback={Mythic:'Legendary',Legendary:'Epic',Epic:'Rare',Rare:'Uncommon',Uncommon:'Common',Common:'Common'}[tier];pool=DB.filter(c=>!c.directOnly&&getTier(c)===fallback);}if(!pool.length)pool=DB.filter(c=>!c.directOnly);const card=choosePackCard(pool);const copy={...card,rarity:card.type==='Driver'?({Common:'R',Uncommon:'U',Rare:'SR',Epic:'SSR',Legendary:'UR',Mythic:'MR'}[getTier(card)]):tier,uid:crypto.randomUUID()};state.owned.unshift(copy);pulls.push(copy);}state.daily.missions.packs++;save();$('pullCards').innerHTML=pulls.map(c=>cardHTML(c,'reveal')).join('');$('pullModal').classList.remove('hidden');hydrateCommonsImages();}
-function closePulls(){$('pullModal').classList.add('hidden');}
+let pendingTeamSet=null;
+function makeTeamSetCard(type,usedIds=[]){
+ const pool=DB.filter(c=>c.type===type&&!c.directOnly&&!usedIds.includes(c.id));
+ if(!pool.length)return null;
+ const tier=rollTier(PACK_RATES.premium);
+ let tierPool=pool.filter(c=>getTier(c)===tier);
+ if(!tierPool.length){
+  const fallback={Mythic:'Legendary',Legendary:'Epic',Epic:'Rare',Rare:'Uncommon',Uncommon:'Common',Common:'Common'}[tier];
+  tierPool=pool.filter(c=>getTier(c)===fallback);
+ }
+ const selected=choosePackCard(tierPool.length?tierPool:pool);
+ if(!selected)return null;
+ const actualTier=getTier(selected);
+ return {...selected,rarity:selected.type==='Driver'?({Common:'R',Uncommon:'U',Rare:'SR',Epic:'SSR',Legendary:'UR',Mythic:'MR'}[actualTier]):actualTier,uid:crypto.randomUUID()};
+}
+function openCompleteTeamSet(){
+ const cost=200000000;
+ if(state.credits<cost)return toast('Not enough credits. The Complete Team Set costs $200M.');
+ const roles=['Team','Driver','Driver','Car','Principal'],pulled=[];
+ for(const type of roles){
+  const card=makeTeamSetCard(type,pulled.map(c=>c.id));
+  if(!card)return toast('The catalogue is missing a required card type. Try again after it finishes loading.');
+  pulled.push(card);
+ }
+ state.credits-=cost;state.owned.unshift(...pulled);state.daily.missions.packs=(state.daily.missions.packs||0)+pulled.length;
+ pendingTeamSet=pulled.map(c=>c.uid);save();
+ $('pullSubtitle').textContent='Complete Team Set acquired: 1 constructor, 2 drivers, 1 car and 1 team principal. Choose how to keep your five cards.';
+ $('pullCards').innerHTML=pulled.map(c=>cardHTML(c,'reveal')).join('');
+ $('pullKeepButton').classList.add('hidden');$('pullTeamChoices').classList.remove('hidden');
+ $('pullModal').classList.remove('hidden');hydrateCommonsImages();
+}
+function savePurchasedTeamSet(){
+ if(!pendingTeamSet)return;
+ const cards=pendingTeamSet.map(uid=>state.owned.find(c=>c.uid===uid)).filter(Boolean);
+ if(cards.length!==5||!['Team','Driver','Car','Principal'].every(type=>cards.some(c=>c.type===type))||cards.filter(c=>c.type==='Driver').length!==2)return toast('The complete set could not be found. Your cards remain in Collection.');
+ const value=cards.reduce((sum,c)=>sum+currentCardMarketValue(c),0);
+ state.teams.push({id:crypto.randomUUID(),cards:cards.map(c=>({...c})),value});
+ const ids=new Set(cards.map(c=>c.uid));state.owned=state.owned.filter(c=>!ids.has(c.uid));
+ pendingTeamSet=null;$('pullTeamChoices').classList.add('hidden');$('pullKeepButton').classList.remove('hidden');
+ $('pullModal').classList.add('hidden');save();toast('Complete Team Set saved as a team. You can UNSAVE TEAM any time in My Team.');
+}
+function keepPurchasedTeamSet(){
+ pendingTeamSet=null;$('pullTeamChoices').classList.add('hidden');$('pullKeepButton').classList.remove('hidden');
+ $('pullModal').classList.add('hidden');save();toast('All five cards are kept individually in your Collection.');
+}
+function openPack(kind){if(kind==='teamset')return openCompleteTeamSet();const cost={starter:10000000,premium:25000000,legend:50000000}[kind];if(!cost)return;if(state.credits<cost)return toast('Not enough credits. Sell cards to earn more.');state.credits-=cost;const rates=PACK_RATES[kind],pulls=[];for(let i=0;i<3;i++){const tier=rollTier(rates);let pool=DB.filter(c=>!c.directOnly&&getTier(c)===tier);if(!pool.length){const fallback={Mythic:'Legendary',Legendary:'Epic',Epic:'Rare',Rare:'Uncommon',Uncommon:'Common',Common:'Common'}[tier];pool=DB.filter(c=>!c.directOnly&&getTier(c)===fallback);}if(!pool.length)pool=DB.filter(c=>!c.directOnly);const card=choosePackCard(pool);const copy={...card,rarity:card.type==='Driver'?({Common:'R',Uncommon:'U',Rare:'SR',Epic:'SSR',Legendary:'UR',Mythic:'MR'}[getTier(card)]):tier,uid:crypto.randomUUID()};state.owned.unshift(copy);pulls.push(copy);}state.daily.missions.packs++;save();$('pullCards').innerHTML=pulls.map(c=>cardHTML(c,'reveal')).join('');$('pullModal').classList.remove('hidden');hydrateCommonsImages();}
+function closePulls(){pendingTeamSet=null;$('pullTeamChoices')?.classList.add('hidden');$('pullKeepButton')?.classList.remove('hidden');$('pullModal').classList.add('hidden');}
 function cardHTML(c,mode='shelf'){
   if(c.type==='Car')refreshCarCardValue(c);
   let action='';
